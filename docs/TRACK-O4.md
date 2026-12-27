@@ -129,4 +129,9 @@ reference preserves the strict comparison with `wrapping_add(50)`.
 | Build | C reference | Rust reference |
 | --- | --- | --- |
 | Vanilla | [Angband upstream at `c14fa18b`](https://github.com/angband/angband/blob/c14fa18b0c94c29904ce834f243a5d2af1152935/src/borg/borg-store-sell.c#L1255) | [Track O donor at `efb6a2d0`](https://github.com/diegoami/borg-rs/blob/efb6a2d0c8d7839aada9dac740f1ae3fb820bae5/borg-rs/src/borg_store_sell.rs#L1361) |
-| Patched | [Vendored Angband at `2505941e`](https://github.com/diegoami/borg-rs/blob/2505941e18a5b1fe0079eb5567d1682ac78f8000/angband/src/borg/borg-store-sell.c#L1282) | [Track O donor at `2505941e`](https://github.com/diegoami/borg-rs/blob/2505941e18a5b1fe0079eb5567d1682ac78f8000/borg-rs/src/borg_store_sell.rs#L1333) |
+| Patched | [Vendored Angband at `2505941e`](https://github.com/diegoami/borg-rs/blob/2505941e18a5b1fe0079eb5567d1682ac78f8000/angband/src/borg/borg-store-sell.c#L1282) | [Patched donor at `2505941e`](https://github.com/diegoami/borg-rs/blob/2505941e18a5b1fe0079eb5567d1682ac78f8000/borg-rs/src/borg_store_sell.rs#L1333) |
+
+The [Rust implementation on main at `7f72eeea`](https://github.com/diegoami/borg-rs/blob/7f72eeeaf79f43ebef6148d841c8e27ced1a141d/borg-rs/src/borg_store_sell.rs#L1302)
+uses the same comparison. The engine-free test exercises the exact
+49/50/51 boundary. The source links identify the references used by the
+parity gate.
