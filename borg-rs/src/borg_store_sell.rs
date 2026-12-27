@@ -1638,17 +1638,27 @@ mod engine_free_tests {
             think_before_dungeon(&mut st);
             let power_without_potion = st.borg.power;
 
+            // Keep the potion identified so vanilla reaches the power trial.
             st.items.items[1].iqty = 1;
             st.items.items[1].value = 1000;
             snapshot(&mut st);
             think_before_dungeon(&mut st);
             assert_eq!(st.borg.power - power_without_potion, loss);
             let original_power = st.borg.power;
+            let pack_size = usize::from(crate::knowledge::z_info().pack_size);
+            let pack = st.items.items[..pack_size].to_vec();
 
             assert_eq!(super::borg_count_sell(&mut st), expected_count, "power loss {loss}");
-            assert_eq!(st.items.items[1].iqty, 1);
+            for (slot, (actual, original)) in st.items.items[..pack_size].iter().zip(&pack).enumerate() {
+                assert_eq!(
+                    (actual.kind, actual.sval, actual.iqty),
+                    (original.kind, original.sval, original.iqty),
+                    "pack slot {slot}, power loss {loss}",
+                );
+            }
             assert_eq!(st.borg.tr(BI_ACLW), 1);
             assert_eq!(st.borg.power, original_power);
+            assert_eq!(crate::borg_power::borg_power(&mut st), original_power);
         }
     }
 
