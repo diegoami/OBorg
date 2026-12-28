@@ -127,6 +127,12 @@ and character level 24/25 boundaries. The live potion trait distinguishes
 a skipped count from a completed count of 12, even though neither holds
 the Borg back. Caution uses the shared gate after checking for an up stair.
 
+[#639](https://github.com/diegoami/borg-rs/pull/639) pins caution's stair
+ordering. With no known up stair the count is skipped. With an up stair,
+12 sellable stacks refresh the potion trait and allow descent, while 13
+block descent. A scary monster allows descent after the 13-stack count
+has refreshed the trait.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.
