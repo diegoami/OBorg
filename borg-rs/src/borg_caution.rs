@@ -958,6 +958,49 @@ mod engine_free_tests {
     }
 
     #[test]
+    fn caution_orders_the_patched_dive_food_guard_before_the_sale_hold() {
+        use crate::borg_execute::Record;
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+        use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_FOOD};
+        use crate::test_state::{carry, snapshot, think_before_dungeon, warrior_in_a_room};
+        use crate::test_tables::{KIND_CLW, SV_POTION_CLW};
+
+        let patched = !cfg!(feature = "vanilla-angband");
+        for (case, up_stairs, food, stacks, blocked, count_runs) in [
+            ("no up stair", 0, 2, 13, false, false),
+            ("low food", 1, 1, 13, true, false),
+            ("below sale threshold", 1, 2, 12, false, true),
+            ("sale hold", 1, 2, 13, true, true),
+        ] {
+            let mut st = warrior_in_a_room();
+            st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+            st.item_val.sv_potion_cure_light = i32::from(SV_POTION_CLW);
+            for slot in 0..stacks {
+                carry(&mut st, slot, KIND_CLW, 10, "Cure Light Wounds");
+                st.items.items[slot].value = 1000;
+            }
+            snapshot(&mut st);
+            think_before_dungeon(&mut st);
+            let carried_potions = st.borg.tr(BI_ACLW);
+            assert_eq!(carried_potions, stacks as i32 * 10);
+            st.borg.trait_[BI_FOOD as usize] = food;
+            st.borg.trait_[BI_ACLW as usize] = 1;
+            st.borg.stair_more = true;
+            st.stairs.less.num = up_stairs;
+            st.cave.grid_mut(st.borg.c).feat = super::FEAT_MORE as u8;
+            let mut rng = crate::rng::QuickRng { value: 7 };
+
+            super::borg_caution(&mut st, &mut rng);
+
+            let canceled = patched && blocked;
+            assert_eq!(st.cmds.records().contains(&Record::StairMore(false)), canceled, "{case}");
+            assert_eq!(st.cmds.recorded().contains(&Command::GoDown), !canceled, "{case}");
+            let expected_potions = if patched && count_runs { carried_potions } else { 1 };
+            assert_eq!(st.borg.tr(BI_ACLW), expected_potions, "{case}");
+        }
+    }
+
+    #[test]
     fn caution_preserves_dive_intent_during_recall() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_trait_h::BI_ISHUNGRY;
