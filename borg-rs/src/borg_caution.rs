@@ -40,7 +40,6 @@ use crate::borg_item_val::borg_lookup_kind;
 use crate::borg_item_wear::borg_backup_swap;
 use crate::borg_light::{borg_maintain_light, BorgNeed};
 use crate::borg_magic::{borg_spell, borg_spell_fail, borg_spell_legal};
-use crate::borg_store_sell::borg_count_sell;
 use crate::borg_headers::borg_h::BORG_PLAYS_RISKY;
 use crate::borg_headers::borg_magic_h::{
     BERSERK_STRENGTH, CURE_POISON, HEALING, HERBAL_CURING, HEROISM, HOLY_WORD, MINOR_HEALING,
@@ -48,7 +47,7 @@ use crate::borg_headers::borg_magic_h::{
 };
 use crate::borg_headers::borg_trait_h::{
     BI_ACCW, BI_AESCAPE, BI_AEZHEAL, BI_AFUEL, BI_AHEAL, BI_AMISSILES, BI_ATELEPORT, BI_CDEPTH,
-    BI_CLASS, BI_CLEVEL, BI_CRSFEAR, BI_CURHP, BI_CURSP, BI_ESP, BI_FOOD, BI_GOLD, BI_IFIRE,
+    BI_CLASS, BI_CLEVEL, BI_CRSFEAR, BI_CURHP, BI_CURSP, BI_ESP, BI_FOOD, BI_IFIRE,
     BI_ISAFRAID, BI_ISBLIND, BI_ISCONFUSED, BI_ISCUT, BI_ISFIXCON, BI_ISFIXDEX, BI_ISFIXINT,
     BI_ISFIXSTR, BI_ISFIXWIS, BI_ISHEAVYSTUN, BI_ISHUNGRY, BI_ISIMAGE, BI_ISPOISONED, BI_ISSTUN,
     BI_ISWEAK, BI_KING, BI_LIGHT, BI_MAXCLEVEL, BI_MAXDEPTH, BI_MAXHP, BI_MAXSP, BI_SPEED,
@@ -838,12 +837,7 @@ fn choose_stairs(st: &mut BorgState, pos_danger: i32) -> (bool, bool) {
     }
 
     // If I need to sell crap, then don't go down if I can go up
-    if st.stairs.less.num != 0
-        && st.borg.tr(BI_CDEPTH) != 0
-        && st.borg.tr(BI_CLEVEL) < 25
-        && st.borg.tr(BI_GOLD) < 25000
-        && borg_count_sell(st) >= 13
-    {
+    if st.stairs.less.num != 0 && crate::borg_trip::legacy_sale_hold(st) {
         stair_more = false;
     }
 

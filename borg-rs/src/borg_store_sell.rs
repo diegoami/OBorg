@@ -1564,11 +1564,12 @@ mod engine_free_tests {
             think_before_dungeon(&mut st);
             let expected_clw = st.borg.tr(BI_ACLW);
             assert_eq!(expected_clw, stacks as i32 * 10);
-            st.borg.trait_[BI_ACLW as usize] = 1;
             st.borg.trait_[BI_CDEPTH as usize] = depth;
             st.borg.trait_[BI_CLEVEL as usize] = level;
             st.borg.trait_[BI_GOLD as usize] = gold;
-            let power = st.borg.power;
+            let power = crate::borg_power::borg_power(&mut st);
+            st.borg.power = power;
+            st.borg.trait_[BI_ACLW as usize] = 1;
 
             assert_eq!(crate::borg_trip::legacy_sale_hold(&mut st), held, "{case}");
             assert_eq!(st.borg.tr(BI_ACLW), if count_runs { expected_clw } else { 1 }, "{case}");
