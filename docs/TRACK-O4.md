@@ -139,6 +139,10 @@ sale count. With adequate food, 12 sellable stacks refresh the potion
 trait and allow descent, while 13 refresh it and cancel the request.
 Vanilla allows descent in all four cases.
 
+The darkness follow-up uses an unequipped light slot and 12 sellable
+stacks. The patched count refreshes the potion trait, then the light
+check cancels descent. Vanilla descends without refreshing the trait.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.
