@@ -933,6 +933,42 @@ mod engine_free_tests {
     }
 
     #[test]
+    fn caution_checks_sale_hold_only_with_an_up_stair_before_the_scary_override() {
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+        use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_FOOD, BI_LIGHT};
+        use crate::test_state::{carry, snapshot, think_before_dungeon, warrior_in_a_room};
+        use crate::test_tables::{KIND_CLW, SV_POTION_CLW};
+
+        for (case, up_stairs, stacks, scary, expected_down, expected_clw) in [
+            ("no up stair", 0, 13, false, true, 1),
+            ("below sale threshold", 1, 12, false, true, 120),
+            ("sale hold", 1, 13, false, false, 130),
+            ("scary override", 1, 13, true, true, 130),
+        ] {
+            let mut st = warrior_in_a_room();
+            st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+            st.item_val.sv_potion_cure_light = i32::from(SV_POTION_CLW);
+            for slot in 0..stacks {
+                carry(&mut st, slot, KIND_CLW, 10, "Cure Light Wounds");
+                st.items.items[slot].value = 1000;
+            }
+            snapshot(&mut st);
+            think_before_dungeon(&mut st);
+            assert!(st.borg.tr(BI_LIGHT) > 0);
+            st.borg.trait_[BI_FOOD as usize] = 2;
+            st.borg.trait_[BI_ACLW as usize] = 1;
+            st.borg.goal.fleeing = true;
+            st.borg.mon.scary = scary;
+            st.stairs.less.num = up_stairs;
+
+            let (_, stair_more) = super::choose_stairs(&mut st, 0);
+            assert_eq!(stair_more, expected_down, "{case}");
+            // The restoring notice refreshes the sentinel only after a trial.
+            assert_eq!(st.borg.tr(BI_ACLW), expected_clw, "{case}");
+        }
+    }
+
+    #[test]
     fn caution_uses_new_stair_requests_in_the_same_check() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
