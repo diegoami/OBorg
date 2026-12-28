@@ -935,7 +935,7 @@ mod engine_free_tests {
     #[test]
     fn caution_checks_sale_hold_only_with_an_up_stair_before_the_scary_override() {
         use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
-        use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_FOOD, BI_LIGHT};
+        use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_FOOD, BI_ISHUNGRY, BI_ISWEAK, BI_LIGHT};
         use crate::test_state::{carry, snapshot, think_before_dungeon, warrior_in_a_room};
         use crate::test_tables::{KIND_CLW, SV_POTION_CLW};
 
@@ -955,6 +955,7 @@ mod engine_free_tests {
             snapshot(&mut st);
             think_before_dungeon(&mut st);
             assert!(st.borg.tr(BI_LIGHT) > 0);
+            assert_eq!((st.borg.tr(BI_ISHUNGRY), st.borg.tr(BI_ISWEAK)), (0, 0), "{case}");
             st.borg.trait_[BI_FOOD as usize] = 2;
             st.borg.trait_[BI_ACLW as usize] = 1;
             st.borg.goal.fleeing = true;
