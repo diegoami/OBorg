@@ -133,6 +133,12 @@ ordering. With no known up stair the count is skipped. With an up stair,
 block descent. A scary monster allows descent after the 13-stack count
 has refreshed the trait.
 
+[#642](https://github.com/diegoami/borg-rs/pull/642) pins the patched guard
+for an inherited descent request. No known up stair or low food skips the
+sale count. With adequate food, 12 sellable stacks refresh the potion
+trait and allow descent, while 13 refresh it and cancel the request.
+Vanilla allows descent in all four cases.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.

@@ -998,7 +998,7 @@ mod engine_free_tests {
     fn caution_orders_the_patched_dive_food_guard_before_the_sale_hold() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
-        use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_FOOD};
+        use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_FOOD, BI_ISHUNGRY, BI_ISWEAK, BI_LIGHT};
         use crate::test_state::{carry, snapshot, think_before_dungeon, warrior_in_a_room};
         use crate::test_tables::{KIND_CLW, SV_POTION_CLW};
 
@@ -1018,9 +1018,12 @@ mod engine_free_tests {
             }
             snapshot(&mut st);
             think_before_dungeon(&mut st);
+            assert!(st.borg.tr(BI_LIGHT) > 0, "{case}");
+            assert_eq!((st.borg.tr(BI_ISHUNGRY), st.borg.tr(BI_ISWEAK)), (0, 0), "{case}");
             let carried_potions = st.borg.tr(BI_ACLW);
             assert_eq!(carried_potions, stacks as i32 * 10);
             st.borg.trait_[BI_FOOD as usize] = food;
+            // Only a completed sale count restores this trait from the pack.
             st.borg.trait_[BI_ACLW as usize] = 1;
             st.borg.stair_more = true;
             st.stairs.less.num = up_stairs;
