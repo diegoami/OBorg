@@ -1045,6 +1045,47 @@ mod engine_free_tests {
     }
 
     #[test]
+    fn caution_preserves_descent_in_town_and_while_fleeing() {
+        use crate::borg_execute::Record;
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+        use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_CDEPTH, BI_FOOD, BI_LIGHT};
+        use crate::test_state::{carry, snapshot, think_before_dungeon, warrior_in_a_room_with};
+        use crate::test_tables::{KIND_CLW, SV_POTION_CLW};
+
+        for (case, depth, fleeing) in [("town", 0, false), ("fleeing", 5, true)] {
+            let mut st = warrior_in_a_room_with(|view| view.notice.as_mut().unwrap().depth = depth);
+            st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+            st.item_val.sv_potion_cure_light = i32::from(SV_POTION_CLW);
+            for slot in 0..12 {
+                carry(&mut st, slot, KIND_CLW, 10, "Cure Light Wounds");
+                st.items.items[slot].value = 1000;
+            }
+            if depth == 0 {
+                st.items.items[super::inven_light()] = crate::borg_item::blank_item();
+            }
+            snapshot(&mut st);
+            think_before_dungeon(&mut st);
+            assert_eq!(st.borg.tr(BI_CDEPTH), i32::from(depth), "{case}");
+            assert_eq!(st.borg.tr(BI_LIGHT) > 0, fleeing, "{case}");
+            st.borg.trait_[BI_FOOD as usize] = 2;
+            st.borg.trait_[BI_ACLW as usize] = 1;
+            st.borg.goal.fleeing = fleeing;
+            st.borg.stair_more = true;
+            st.stairs.less.num = 1;
+            st.cave.grid_mut(st.borg.c).feat = super::FEAT_MORE as u8;
+            let mut rng = crate::rng::QuickRng { value: 7 };
+
+            assert!(super::borg_caution(&mut st, &mut rng), "{case}");
+            assert_eq!(st.cmds.recorded(), [Command::GoDown], "{case}");
+            assert!(!st.cmds.records().contains(&Record::StairMore(false)), "{case}");
+            // The first stair decision refreshes the pack while fleeing.
+            // Its restored low food would veto descent if the later guard ran.
+            assert_eq!(st.borg.tr(BI_ACLW), if fleeing { 120 } else { 1 }, "{case}");
+            assert_eq!(st.borg.tr(BI_FOOD), if fleeing { 0 } else { 2 }, "{case}");
+        }
+    }
+
+    #[test]
     fn caution_preserves_dive_intent_during_recall() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_trait_h::BI_ISHUNGRY;
