@@ -995,7 +995,7 @@ mod engine_free_tests {
     }
 
     #[test]
-    fn caution_orders_the_patched_dive_food_guard_before_the_sale_hold() {
+    fn caution_orders_the_patched_dive_food_sale_and_light_checks() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
         use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_FOOD, BI_ISHUNGRY, BI_ISWEAK, BI_LIGHT};
@@ -1003,11 +1003,12 @@ mod engine_free_tests {
         use crate::test_tables::{KIND_CLW, SV_POTION_CLW};
 
         let patched = !cfg!(feature = "vanilla-angband");
-        for (case, up_stairs, food, stacks, blocked, count_runs) in [
-            ("no up stair", 0, 2, 13, false, false),
-            ("low food", 1, 1, 13, true, false),
-            ("below sale threshold", 1, 2, 12, false, true),
-            ("sale hold", 1, 2, 13, true, true),
+        for (case, up_stairs, food, stacks, has_light, blocked, count_runs) in [
+            ("no up stair", 0, 2, 13, true, false, false),
+            ("low food", 1, 1, 13, true, true, false),
+            ("below sale threshold", 1, 2, 12, true, false, true),
+            ("sale hold", 1, 2, 13, true, true, true),
+            ("no light after sale count", 1, 2, 12, false, true, true),
         ] {
             let mut st = warrior_in_a_room();
             st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
@@ -1016,9 +1017,12 @@ mod engine_free_tests {
                 carry(&mut st, slot, KIND_CLW, 10, "Cure Light Wounds");
                 st.items.items[slot].value = 1000;
             }
+            if !has_light {
+                st.items.items[super::inven_light()] = crate::borg_item::blank_item();
+            }
             snapshot(&mut st);
             think_before_dungeon(&mut st);
-            assert!(st.borg.tr(BI_LIGHT) > 0, "{case}");
+            assert_eq!(st.borg.tr(BI_LIGHT) > 0, has_light, "{case}");
             assert_eq!((st.borg.tr(BI_ISHUNGRY), st.borg.tr(BI_ISWEAK)), (0, 0), "{case}");
             let carried_potions = st.borg.tr(BI_ACLW);
             assert_eq!(carried_potions, stacks as i32 * 10);
