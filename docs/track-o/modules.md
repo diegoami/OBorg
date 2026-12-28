@@ -46,7 +46,7 @@ part's mutable borrow.
 - reads: `st.act`, `st.borg`, `st.cave`, `st.cmds`, `st.danger`, `st.flow`, `st.game`, `st.glyph`, `st.item_val`, `st.items`, `st.kills`, `st.log`, `st.stairs`, `st.traits`, `st.view`
 - records: `st.cmds`, `st.log`
 - views: `Means`
-- lends the state to: `borg_escape.rs`, `borg_fight_defend.rs`, `borg_flow_stairs.rs`, `borg_item_val.rs`, `borg_item_wear.rs`, `borg_prepared.rs`, `borg_store_sell.rs`, `borg_trip.rs`
+- lends the state to: `borg_escape.rs`, `borg_fight_defend.rs`, `borg_flow_stairs.rs`, `borg_item_val.rs`, `borg_item_wear.rs`, `borg_prepared.rs`, `borg_trip.rs`
 - game: game view, knowledge table
 - takes: the generator
 

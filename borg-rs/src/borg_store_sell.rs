@@ -1454,7 +1454,7 @@ mod engine_free_tests {
     use super::{sell_count_candidate, SellCountCandidate};
     use crate::borg_danger::Me;
     use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
-    use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_APHASE, BI_GOLD};
+    use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_APHASE, BI_CDEPTH, BI_CLEVEL, BI_GOLD};
     use crate::game_view::{ObjectAnswer, ObjectAt, ObjectQuery, Objects};
     use crate::state::BorgState;
     use crate::test_state::{carry, snapshot, think_before_dungeon, warrior_in_a_room};
@@ -1546,8 +1546,14 @@ mod engine_free_tests {
     }
 
     #[test]
-    fn sale_hold_refreshes_the_restored_pack_only_when_the_gold_gate_allows_it() {
-        for (stacks, gold, held) in [(12, 24_999, false), (13, 24_999, true), (13, 25_000, false)] {
+    fn sale_hold_refreshes_the_restored_pack_only_when_the_count_runs() {
+        for (case, stacks, depth, level, gold, count_runs, held) in [
+            ("below stack threshold", 12, 1, 24, 24_999, true, false),
+            ("eligible for hold", 13, 1, 24, 24_999, true, true),
+            ("gold cutoff", 13, 1, 24, 25_000, false, false),
+            ("in town", 13, 0, 24, 24_999, false, false),
+            ("level cutoff", 13, 1, 25, 24_999, false, false),
+        ] {
             let mut st = warrior(false);
             st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
             for slot in 0..stacks {
@@ -1558,12 +1564,15 @@ mod engine_free_tests {
             think_before_dungeon(&mut st);
             let expected_clw = st.borg.tr(BI_ACLW);
             assert_eq!(expected_clw, stacks as i32 * 10);
-            st.borg.trait_[BI_ACLW as usize] = 1;
+            st.borg.trait_[BI_CDEPTH as usize] = depth;
+            st.borg.trait_[BI_CLEVEL as usize] = level;
             st.borg.trait_[BI_GOLD as usize] = gold;
-            let power = st.borg.power;
+            let power = crate::borg_power::borg_power(&mut st);
+            st.borg.power = power;
+            st.borg.trait_[BI_ACLW as usize] = 1;
 
-            assert_eq!(crate::borg_trip::legacy_sale_hold(&mut st), held, "stacks={stacks}, gold={gold}");
-            assert_eq!(st.borg.tr(BI_ACLW), if gold == 25_000 { 1 } else { expected_clw });
+            assert_eq!(crate::borg_trip::legacy_sale_hold(&mut st), held, "{case}");
+            assert_eq!(st.borg.tr(BI_ACLW), if count_runs { expected_clw } else { 1 }, "{case}");
             assert!(st.items.items[..stacks].iter().all(|item| item.iqty == 10));
             assert_eq!(st.borg.power, power);
         }

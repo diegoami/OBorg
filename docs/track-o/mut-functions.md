@@ -62,7 +62,7 @@ signature does.
 |---|---|---|---|---|
 | borg_caution.rs | `borg_caution` | `st.borg.escapes`, `st.borg.goal`, `st.borg.in_shop` |  | `borg_backup_swap`, `borg_defend`, `borg_escape`, `borg_flow_stair_less`, `borg_heal`, `borg_prepared_c`, `borg_restock_c`, `choose_stairs`, `desperate_for_stairs`, `legacy_sale_hold` |
 | borg_caution/borg_caution_heal.rs | `borg_heal` |  |  | `borg_lookup_kind`, `set_cursp` |
-| borg_caution.rs | `choose_stairs` |  |  | `borg_count_sell`, `borg_prepared_c` |
+| borg_caution.rs | `choose_stairs` |  |  | `borg_prepared_c`, `legacy_sale_hold` |
 | borg_caution/borg_caution_retreat.rs | `desperate_flow` | `st.borg.status`, `st.borg.time` |  | `borg_flow_stair_less`, `borg_flow_stair_more` |
 | borg_caution/borg_caution_retreat.rs | `desperate_for_stairs` |  |  | `desperate_flow` |
 | borg_caution.rs | `set_cursp` | `st.borg.trait_` |  |  |

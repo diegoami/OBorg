@@ -122,6 +122,11 @@ margin with the actual sell trial. A loss of 49 or 50 points counts the
 stack as sellable. A loss of 51 does not. The test also checks the pack
 slots, live traits, and recomputed power after the restoring notice.
 
+[#638](https://github.com/diegoami/borg-rs/pull/638) covers the depth 0/1
+and character level 24/25 boundaries. The live potion trait distinguishes
+a skipped count from a completed count of 12, even though neither holds
+the Borg back. Caution uses the shared gate after checking for an up stair.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.
