@@ -1146,6 +1146,39 @@ mod engine_free_tests {
     }
 
     #[test]
+    fn caution_keeps_recent_descent_separate_from_a_canceled_dive_request() {
+        use crate::borg_execute::{apply_records, Record};
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+        use crate::borg_headers::borg_trait_h::BI_FOOD;
+
+        let patched = !cfg!(feature = "vanilla-angband");
+        for (case, age, inherited, recent) in [
+            ("canceled request, recent descent", 4, true, true),
+            ("canceled request, expired descent", 5, true, false),
+            ("recent descent without a request", 4, false, true),
+        ] {
+            let mut st = crate::test_state::warrior_in_a_room();
+            st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+            st.borg.trait_[BI_FOOD as usize] = 1;
+            st.borg.stair_more = inherited;
+            st.borg.time.flee_more = st.borg.time.now - age;
+            st.stairs.less.num = 1;
+            st.cave.grid_mut(st.borg.c).feat = super::FEAT_MORE as u8;
+            let mut rng = crate::rng::QuickRng { value: 7 };
+
+            super::borg_caution(&mut st, &mut rng);
+
+            let canceled = patched && inherited;
+            let descends = if patched { recent } else { inherited };
+            assert_eq!(st.cmds.records().contains(&Record::StairMore(false)), canceled, "{case}");
+            assert_eq!(st.cmds.recorded().contains(&Command::GoDown), descends, "{case}");
+            assert_eq!(st.borg.stair_more, inherited, "{case}");
+            apply_records(&mut st);
+            assert_eq!(st.borg.stair_more, inherited && !canceled, "{case}");
+        }
+    }
+
+    #[test]
     fn caution_preserves_dive_intent_during_recall() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_trait_h::BI_ISHUNGRY;

@@ -166,6 +166,12 @@ stairs known, the count refreshes the potion trait and recall state.
 Live pending recall blocks movement, and clearing a stale recall lets
 the flow proceed.
 
+Caution keeps the down-stair flee timer separate from the inherited stair
+request. In the patched build, a move toward a down stair four turns ago
+still allows descent even when low food cancels the request. At five
+turns the exception expires. The cancellation applies to the next check
+in both patched cases. Vanilla follows the inherited request.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.
