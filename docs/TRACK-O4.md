@@ -143,6 +143,11 @@ The darkness follow-up uses an unequipped light slot and 12 sellable
 stacks. The patched count refreshes the potion trait, then the light
 check cancels descent. Vanilla descends without refreshing the trait.
 
+The town and fleeing fixtures cover when caution bypasses the patched
+guard. In town the Borg descends with an empty light slot. While fleeing,
+the first stair decision refreshes the pack and exposes a low food supply,
+and the later dive guard leaves the descent request intact.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.
