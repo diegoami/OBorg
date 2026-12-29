@@ -160,6 +160,12 @@ Vanilla descends in all three cases.
 in both commit modes. Bravery bypasses preparedness and low food. The sale hold, loss
 of light after a sale count, and pending recall still block descent.
 
+[#653](https://github.com/diegoami/borg-rs/pull/653) pins the sale count's
+position in the down-stair flow. A missing stair skips the count. With both
+stairs known, the count refreshes the potion trait and recall state.
+Live pending recall blocks movement, and clearing a stale recall lets
+the flow proceed.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.
