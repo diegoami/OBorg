@@ -1086,6 +1086,63 @@ mod engine_free_tests {
     }
 
     #[test]
+    fn caution_checks_preparedness_at_the_avoidance_threshold() {
+        use crate::borg_execute::Record;
+        use crate::borg_formulas::tests::TestEnv;
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+        use crate::borg_headers::borg_trait_h::{BI_ACLW, BI_CDEPTH, BI_FOOD, BI_ISHUNGRY, BI_ISWEAK, BI_LIGHT};
+        use crate::test_state::{carry, snapshot, think_before_dungeon, warrior_in_a_room};
+        use crate::test_tables::{KIND_CLW, SV_POTION_CLW};
+
+        let patched = !cfg!(feature = "vanilla-angband");
+        for (case, danger, refused, blocked, count_runs) in [
+            ("prepared at avoidance", 20, false, false, true),
+            ("unprepared at avoidance", 20, true, true, false),
+            ("unprepared above avoidance", 21, true, false, false),
+        ] {
+            let mut st = warrior_in_a_room();
+            st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+            if refused {
+                let mut formulas = TestEnv::new(true);
+                assert!(!formulas.load(
+                    "Depth Requirement\n[\ndepth(6):condition(1);\n]\n[END FORMULA SECTION]\n"
+                ));
+                st.formulas = formulas.st.formulas;
+                st.formulas_calc = formulas.st.formulas_calc;
+            }
+            st.item_val.sv_potion_cure_light = i32::from(SV_POTION_CLW);
+            for slot in 0..12 {
+                carry(&mut st, slot, KIND_CLW, 10, "Cure Light Wounds");
+                st.items.items[slot].value = 1000;
+            }
+            snapshot(&mut st);
+            think_before_dungeon(&mut st);
+            assert_eq!(st.borg.tr(BI_CDEPTH), 5, "{case}");
+            assert!(st.borg.tr(BI_LIGHT) > 0, "{case}");
+            assert_eq!((st.borg.tr(BI_ISHUNGRY), st.borg.tr(BI_ISWEAK)), (0, 0), "{case}");
+            assert_eq!(st.borg.tr(BI_ACLW), 120, "{case}");
+            st.borg.trait_[BI_FOOD as usize] = 2;
+            st.borg.trait_[BI_ACLW as usize] = 1;
+            st.borg.stair_more = true;
+            st.borg.avoidance = 20;
+            st.stairs.less.num = 1;
+            st.cave.grid_mut(st.borg.c).feat = super::FEAT_MORE as u8;
+            let (x, y) = (st.borg.c.x as usize, st.borg.c.y as usize);
+            st.danger.fear_region[y / 11][x / 11] = danger;
+            assert_eq!(super::borg_danger(&st, st.borg.c, 1, true, false), i32::from(danger), "{case}");
+            let mut rng = crate::rng::QuickRng { value: 7 };
+
+            super::borg_caution(&mut st, &mut rng);
+
+            let canceled = patched && blocked;
+            assert_eq!(st.cmds.records().contains(&Record::StairMore(false)), canceled, "{case}");
+            assert_eq!(st.cmds.recorded().contains(&Command::GoDown), !canceled, "{case}");
+            // The restoring notice replaces the sentinel after a completed count.
+            assert_eq!(st.borg.tr(BI_ACLW), if patched && count_runs { 120 } else { 1 }, "{case}");
+        }
+    }
+
+    #[test]
     fn caution_preserves_dive_intent_during_recall() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_trait_h::BI_ISHUNGRY;
