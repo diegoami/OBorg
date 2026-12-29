@@ -160,8 +160,8 @@ Vanilla descends in all three cases.
 in both commit modes. Bravery bypasses preparedness and low food. The sale hold, loss
 of light after a sale count, and pending recall still block descent.
 
-The stair availability and recall fixture pins the sale count's position
-in the down-stair flow. A missing stair skips the count. With both
+[#653](https://github.com/diegoami/borg-rs/pull/653) pins the sale count's
+position in the down-stair flow. A missing stair skips the count. With both
 stairs known, the count refreshes the potion trait and recall state.
 Live pending recall blocks movement, and clearing a stale recall lets
 the flow proceed.

@@ -584,7 +584,7 @@ mod tests {
         for (case, up, down, live_recall, remembered_recall, count_runs, moves) in [
             ("no down stair", true, false, 0, 0, false, false),
             ("no up stair", false, true, 0, 0, false, true),
-            ("pending recall", true, true, 1, 1000, true, false),
+            ("pending recall", true, true, 1, 0, true, false),
             ("recall cleared by notice", true, true, 0, 1000, true, true),
         ] {
             for mode in [StairFlowCommit::Immediate, StairFlowCommit::AtCheckEnd] {
@@ -625,12 +625,20 @@ mod tests {
                 // The restoring notice replaces the sentinel after a completed count.
                 assert_eq!(st.borg.tr(BI_ACLW), if count_runs { carried_potions } else { 1 }, "{case}");
                 assert_eq!(st.borg.goal.recalling, i32::from(live_recall) * 1000, "{case}");
+                if !moves || matches!(mode, StairFlowCommit::AtCheckEnd) {
+                    assert_eq!(st.flow.data_flow, costs_before, "{case}");
+                } else {
+                    assert_eq!(st.flow.data_flow[30][51], 0, "{case}");
+                }
                 if !moves {
                     assert!(st.cmds.records().is_empty(), "{case}");
-                    assert_eq!(st.flow.data_flow, costs_before, "{case}");
                     assert_eq!(rng.value, 0, "{case}");
                 }
                 crate::borg_execute::apply_records(&mut st);
+                if moves {
+                    assert_eq!((st.flow.data_flow[30][50], st.flow.data_flow[30][51]), (1, 0), "{case}");
+                    assert_eq!(st.borg.goal.g, down_stair, "{case}");
+                }
                 assert_eq!(st.cmds.recorded(), moves.then_some(Command::Move(Dir(6))).as_slice(), "{case}");
             }
         }
