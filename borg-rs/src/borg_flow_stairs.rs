@@ -616,6 +616,7 @@ mod tests {
                     st.cave.grid_mut(down_stair).feat = FEAT_MORE as u8;
                 }
 
+                let deferred = matches!(mode, StairFlowCommit::AtCheckEnd);
                 let costs_before = st.flow.data_flow.clone();
                 let mut rng = QuickRng { value: 0 };
                 assert_eq!(
@@ -625,7 +626,7 @@ mod tests {
                 // The restoring notice replaces the sentinel after a completed count.
                 assert_eq!(st.borg.tr(BI_ACLW), if count_runs { carried_potions } else { 1 }, "{case}");
                 assert_eq!(st.borg.goal.recalling, i32::from(live_recall) * 1000, "{case}");
-                if !moves || matches!(mode, StairFlowCommit::AtCheckEnd) {
+                if !moves || deferred {
                     assert_eq!(st.flow.data_flow, costs_before, "{case}");
                 } else {
                     assert_eq!(st.flow.data_flow[30][51], 0, "{case}");
