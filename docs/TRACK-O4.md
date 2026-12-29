@@ -139,14 +139,22 @@ sale count. With adequate food, 12 sellable stacks refresh the potion
 trait and allow descent, while 13 refresh it and cancel the request.
 Vanilla allows descent in all four cases.
 
-The darkness follow-up uses an unequipped light slot and 12 sellable
+[#644](https://github.com/diegoami/borg-rs/pull/644) uses an unequipped
+light slot and 12 sellable
 stacks. The patched count refreshes the potion trait, then the light
 check cancels descent. Vanilla descends without refreshing the trait.
 
-The town and fleeing fixtures cover when caution bypasses the patched
-guard. In town the Borg descends with an empty light slot. While fleeing,
+[#647](https://github.com/diegoami/borg-rs/pull/647) covers the town and
+fleeing bypasses of the patched guard. In town the Borg descends with an empty light slot. While fleeing,
 the first stair decision refreshes the pack and exposes a low food supply,
 and the later dive guard leaves the descent request intact.
+
+[#649](https://github.com/diegoami/borg-rs/pull/649) covers the inclusive
+avoidance threshold. At
+equal danger and avoidance, a preparedness refusal cancels descent
+before the sale count. With no refusal, the count refreshes the pack
+and allows descent. Above avoidance, the guard leaves descent intact.
+Vanilla descends in all three cases.
 
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
