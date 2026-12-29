@@ -149,10 +149,12 @@ fleeing bypasses of the patched guard. In town the Borg descends with an empty l
 the first stair decision refreshes the pack and exposes a low food supply,
 and the later dive guard leaves the descent request intact.
 
-The preparedness fixture covers the inclusive avoidance threshold. At
+[#649](https://github.com/diegoami/borg-rs/pull/649) covers the inclusive
+avoidance threshold. At
 equal danger and avoidance, a preparedness refusal cancels descent
 before the sale count. With no refusal, the count refreshes the pack
 and allows descent. Above avoidance, the guard leaves descent intact.
+Vanilla descends in all three cases.
 
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust

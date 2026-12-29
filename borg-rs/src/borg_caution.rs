@@ -1111,8 +1111,10 @@ mod engine_free_tests {
                 st.formulas_calc = formulas.st.formulas_calc;
             }
             st.item_val.sv_potion_cure_light = i32::from(SV_POTION_CLW);
-            for slot in 0..12 {
-                carry(&mut st, slot, KIND_CLW, 10, "Cure Light Wounds");
+            let stacks = 12;
+            let potions_per_stack = 10;
+            for slot in 0..stacks {
+                carry(&mut st, slot, KIND_CLW, potions_per_stack, "Cure Light Wounds");
                 st.items.items[slot].value = 1000;
             }
             snapshot(&mut st);
@@ -1120,7 +1122,8 @@ mod engine_free_tests {
             assert_eq!(st.borg.tr(BI_CDEPTH), 5, "{case}");
             assert!(st.borg.tr(BI_LIGHT) > 0, "{case}");
             assert_eq!((st.borg.tr(BI_ISHUNGRY), st.borg.tr(BI_ISWEAK)), (0, 0), "{case}");
-            assert_eq!(st.borg.tr(BI_ACLW), 120, "{case}");
+            let carried_potions = st.borg.tr(BI_ACLW);
+            assert_eq!(carried_potions, stacks as i32 * i32::from(potions_per_stack), "{case}");
             st.borg.trait_[BI_FOOD as usize] = 2;
             st.borg.trait_[BI_ACLW as usize] = 1;
             st.borg.stair_more = true;
@@ -1138,7 +1141,7 @@ mod engine_free_tests {
             assert_eq!(st.cmds.records().contains(&Record::StairMore(false)), canceled, "{case}");
             assert_eq!(st.cmds.recorded().contains(&Command::GoDown), !canceled, "{case}");
             // The restoring notice replaces the sentinel after a completed count.
-            assert_eq!(st.borg.tr(BI_ACLW), if patched && count_runs { 120 } else { 1 }, "{case}");
+            assert_eq!(st.borg.tr(BI_ACLW), if patched && count_runs { carried_potions } else { 1 }, "{case}");
         }
     }
 
