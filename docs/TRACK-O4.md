@@ -156,6 +156,10 @@ before the sale count. With no refusal, the count refreshes the pack
 and allows descent. Above avoidance, the guard leaves descent intact.
 Vanilla descends in all three cases.
 
+The down-stair flow fixture also covers brave descent in both commit
+modes. Bravery bypasses preparedness and low food. The sale hold, loss
+of light after a sale count, and pending recall still block descent.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.
