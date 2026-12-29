@@ -567,6 +567,76 @@ mod tests {
     }
 
     #[test]
+    fn down_stair_flow_skips_sales_without_both_stairs_and_counts_before_recall() {
+        use crate::borg_execute::Command;
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+        use crate::borg_headers::borg_trait_h::BI_ACLW;
+        use crate::borg_types::Dir;
+        use crate::headers::list_terrain_h::{FEAT_LESS, FEAT_MORE};
+        use crate::rng::QuickRng;
+        use crate::test_state::{carry, snapshot, think_before_dungeon, warrior_in_a_room_with};
+        use crate::test_tables::{KIND_CLW, SV_POTION_CLW};
+
+        const GOAL_FLEE: i32 = 7;
+        let up_stair = loc { x: 45, y: 30 };
+        let down_stair = loc { x: 51, y: 30 };
+
+        for (case, up, down, live_recall, remembered_recall, count_runs, moves) in [
+            ("no down stair", true, false, 0, 0, false, false),
+            ("no up stair", false, true, 0, 0, false, true),
+            ("pending recall", true, true, 1, 1000, true, false),
+            ("recall cleared by notice", true, true, 0, 1000, true, true),
+        ] {
+            for mode in [StairFlowCommit::Immediate, StairFlowCommit::AtCheckEnd] {
+                let mut st = warrior_in_a_room_with(|game| {
+                    game.notice.as_mut().unwrap().word_recall = live_recall;
+                });
+                st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+                st.item_val.sv_potion_cure_light = i32::from(SV_POTION_CLW);
+                carry(&mut st, 0, KIND_CLW, 3, "Cure Light Wounds");
+                st.items.items[0].value = 1000;
+                snapshot(&mut st);
+                think_before_dungeon(&mut st);
+                let carried_potions = st.borg.tr(BI_ACLW);
+                assert_eq!(carried_potions, 3);
+                st.borg.trait_[BI_ACLW as usize] = 1;
+                st.borg.trait_[BI_FOOD as usize] = 2;
+                // Preserve the cached value until a trial refreshes the notice.
+                st.borg.goal.recalling = remembered_recall;
+                if up {
+                    st.stairs.less.num = 1;
+                    st.stairs.less.x[0] = up_stair.x;
+                    st.stairs.less.y[0] = up_stair.y;
+                    st.cave.grid_mut(up_stair).feat = FEAT_LESS as u8;
+                }
+                if down {
+                    st.stairs.more.num = 1;
+                    st.stairs.more.x[0] = down_stair.x;
+                    st.stairs.more.y[0] = down_stair.y;
+                    st.cave.grid_mut(down_stair).feat = FEAT_MORE as u8;
+                }
+
+                let costs_before = st.flow.data_flow.clone();
+                let mut rng = QuickRng { value: 0 };
+                assert_eq!(
+                    borg_flow_stair_more(&mut st, GOAL_FLEE, false, false, mode, &mut rng),
+                    moves, "{case}",
+                );
+                // The restoring notice replaces the sentinel after a completed count.
+                assert_eq!(st.borg.tr(BI_ACLW), if count_runs { carried_potions } else { 1 }, "{case}");
+                assert_eq!(st.borg.goal.recalling, i32::from(live_recall) * 1000, "{case}");
+                if !moves {
+                    assert!(st.cmds.records().is_empty(), "{case}");
+                    assert_eq!(st.flow.data_flow, costs_before, "{case}");
+                    assert_eq!(rng.value, 0, "{case}");
+                }
+                crate::borg_execute::apply_records(&mut st);
+                assert_eq!(st.cmds.recorded(), moves.then_some(Command::Move(Dir(6))).as_slice(), "{case}");
+            }
+        }
+    }
+
+    #[test]
     #[should_panic]
     fn at_past_num_panics() {
         let mut t = StairTrack::default();
