@@ -436,9 +436,22 @@ mod tests {
 
         let flow_goal = |st: &BorgState| (st.borg.goal.type_0, st.borg.goal.g, st.borg.goal.rising);
         let down_stair = loc { x: 51, y: 30 };
-        for case in [
-            "eligible", "unprepared", "weak", "hungry", "low food", "sale hold",
-            "sale refresh restores light", "sale refresh clears light", "dark", "recalling",
+        for (case, brave, expected) in [
+            ("eligible", false, true),
+            ("unprepared", false, false),
+            ("weak", false, false),
+            ("hungry", false, false),
+            ("low food", false, false),
+            ("sale hold", false, false),
+            ("sale refresh restores light", false, true),
+            ("sale refresh clears light", false, false),
+            ("dark", false, false),
+            ("recalling", false, false),
+            ("unprepared", true, true),
+            ("low food", true, true),
+            ("sale hold", true, false),
+            ("sale refresh clears light", true, false),
+            ("recalling", true, false),
         ] {
             let mut immediate = None;
             for mode in [StairFlowCommit::Immediate, StairFlowCommit::AtCheckEnd] {
@@ -501,15 +514,14 @@ mod tests {
                 }
 
                 let mut rng = QuickRng { value: 0 };
-                let expected = matches!(case, "eligible" | "sale refresh restores light");
                 let notes = st.log.pending().len();
                 let costs_before = st.flow.data_flow.clone();
                 let goal_before = flow_goal(&st);
                 let first_before = st.work.get().first();
                 let deferred = matches!(mode, StairFlowCommit::AtCheckEnd);
                 assert_eq!(
-                    borg_flow_stair_more(&mut st, GOAL_FLEE, false, false, mode, &mut rng),
-                    expected, "{case}",
+                    borg_flow_stair_more(&mut st, GOAL_FLEE, false, brave, mode, &mut rng),
+                    expected, "{case}, brave={brave}, deferred={deferred}",
                 );
                 if case.starts_with("sale refresh") {
                     assert_eq!(st.borg.tr(BI_LIGHT) > 0, expected, "{case}");
