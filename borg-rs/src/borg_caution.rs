@@ -1179,6 +1179,37 @@ mod engine_free_tests {
     }
 
     #[test]
+    fn caution_respects_force_descend_for_recent_fleeing_and_inherited_ascent() {
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+
+        let patched = !cfg!(feature = "vanilla-angband");
+        for (case, age, inherited, force_descend, ascends) in [
+            ("recent flee", 4, false, false, patched),
+            ("expired flee", 5, false, false, false),
+            ("recent flee with force descend", 4, false, true, false),
+            ("inherited ascent", 5, true, false, true),
+            ("inherited ascent with force descend", 5, true, true, false),
+        ] {
+            let mut st = crate::test_state::warrior_in_a_room_with(|game| {
+                game.opts[super::OPT_birth_force_descend as usize] = force_descend;
+            });
+            st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+            st.borg.stair_less = inherited;
+            st.borg.time.flee_less = st.borg.time.now - age;
+            st.cave.grid_mut(st.borg.c).feat = super::FEAT_LESS as u8;
+            let mut rng = crate::rng::QuickRng { value: 7 };
+
+            super::borg_caution(&mut st, &mut rng);
+
+            assert_eq!(st.cmds.recorded().contains(&Command::GoUp), ascends, "{case}");
+            assert!(!st.cmds.records().iter().any(|record| {
+                matches!(record, crate::borg_execute::Record::StairLess(_))
+            }), "{case}");
+            assert_eq!(st.borg.stair_less, inherited, "{case}");
+        }
+    }
+
+    #[test]
     fn caution_preserves_dive_intent_during_recall() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_trait_h::BI_ISHUNGRY;
