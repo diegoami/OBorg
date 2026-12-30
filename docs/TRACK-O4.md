@@ -176,6 +176,11 @@ in both patched cases. Vanilla follows the inherited request.
 recent up-stair flee timer permits climbing in the patched build. Vanilla climbs on an inherited ascent request. Force descent
 blocks both routes.
 
+The caution terrain regression covers both directions in both builds. A
+remembered stair at the Borg's position emits the standing note. The Borg
+executes an inherited stair request only when the current grid has the
+matching stair terrain.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.

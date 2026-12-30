@@ -1210,6 +1210,40 @@ mod engine_free_tests {
     }
 
     #[test]
+    fn caution_requires_matching_terrain_to_take_remembered_stairs() {
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+        use crate::headers::list_terrain_h::FEAT_FLOOR;
+
+        for (up, stair_feat, command, note) in [
+            (true, super::FEAT_LESS, Command::GoUp, "# Standing on up-stairs"),
+            (false, super::FEAT_MORE, Command::GoDown, "# Standing on dn-stairs"),
+        ] {
+            for feat in [FEAT_FLOOR, stair_feat] {
+                let mut st = crate::test_state::warrior_in_a_room();
+                st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+                st.borg.stair_less = up;
+                st.borg.stair_more = !up;
+                let track = if up { &mut st.stairs.less } else { &mut st.stairs.more };
+                track.num = 1;
+                track.x[0] = st.borg.c.x;
+                track.y[0] = st.borg.c.y;
+                st.cave.grid_mut(st.borg.c).feat = feat as u8;
+                let mut rng = crate::rng::QuickRng { value: 7 };
+
+                let acted = super::borg_caution(&mut st, &mut rng);
+
+                assert!(st.log.pending().iter().any(|entry| entry == note));
+                assert_eq!(acted, feat == stair_feat, "{note}, terrain {feat}");
+                if feat == stair_feat {
+                    assert_eq!(st.cmds.recorded(), [command.clone()]);
+                } else {
+                    assert!(st.cmds.recorded().is_empty());
+                }
+            }
+        }
+    }
+
+    #[test]
     fn caution_preserves_dive_intent_during_recall() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_trait_h::BI_ISHUNGRY;
