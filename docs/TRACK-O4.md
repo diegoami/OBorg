@@ -172,8 +172,8 @@ still allows descent even when low food cancels the request. At five
 turns the exception expires. The cancellation applies to the next check
 in both patched cases. Vanilla follows the inherited request.
 
-For ascent, a recent up-stair flee timer permits climbing in the patched
-build. Vanilla climbs on an inherited ascent request. Force descent
+[#658](https://github.com/diegoami/borg-rs/pull/658) covers ascent. A
+recent up-stair flee timer permits climbing in the patched build. Vanilla climbs on an inherited ascent request. Force descent
 blocks both routes.
 
 The Track O gate uses the following frozen references for the power margin.
