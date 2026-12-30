@@ -181,6 +181,12 @@ remembered stair at the Borg's position emits the standing note. The Borg
 executes an inherited stair request only when the current grid has the
 matching stair terrain.
 
+The ascent request regression covers the decision before movement. Morgoth
+readiness or king status suppresses the ordinary up-stair request. A scary
+monster can still request ascent without emitting the ordinary ascent
+notes. Force descent suppresses new requests and preserves an inherited
+request for the movement guard to handle.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.
