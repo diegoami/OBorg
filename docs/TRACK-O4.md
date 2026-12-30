@@ -166,11 +166,15 @@ stairs known, the count refreshes the potion trait and recall state.
 Live pending recall blocks movement, and clearing a stale recall lets
 the flow proceed.
 
-Caution keeps the down-stair flee timer separate from the inherited stair
-request. In the patched build, a move toward a down stair four turns ago
+[#654](https://github.com/diegoami/borg-rs/pull/654) covers the down-stair
+flee timer and the inherited stair request. In the patched build, a move toward a down stair four turns ago
 still allows descent even when low food cancels the request. At five
 turns the exception expires. The cancellation applies to the next check
 in both patched cases. Vanilla follows the inherited request.
+
+[#658](https://github.com/diegoami/borg-rs/pull/658) covers ascent. A
+recent up-stair flee timer permits climbing in the patched build. Vanilla climbs on an inherited ascent request. Force descent
+blocks both routes.
 
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
