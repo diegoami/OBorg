@@ -970,6 +970,48 @@ mod engine_free_tests {
     }
 
     #[test]
+    fn caution_chooses_ascent_from_readiness_and_the_scary_override() {
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+        use crate::borg_headers::borg_trait_h::BI_KING;
+
+        const SCARY: &str = "# Fleeing and leaving the level. (scaryguy)";
+        const DANGER: &str = "# Leaving level,  Some danger but I'm on a stair.";
+
+        let cases: [(_, _, _, _, _, _, _, &[&str]); 7] = [
+            ("ordinary ascent", 0, false, false, false, false, true, &[DANGER]),
+            ("Morgoth ready", 1, false, false, false, false, false, &[]),
+            ("king", 0, true, false, false, false, false, &[]),
+            ("ordinary and scary", 0, false, true, false, false, true, &[SCARY, DANGER]),
+            ("scary overrides readiness and king", 1, true, true, false, false, true, &[]),
+            ("force descent suppresses new requests", 0, false, true, true, false, false, &[]),
+            ("force descent preserves inherited request", 0, false, true, true, true, true, &[]),
+        ];
+        for (case, ready, king, scary, force_descend, inherited, expected_request, notes) in cases {
+            let mut st = crate::test_state::warrior_in_a_room_with(|game| {
+                game.opts[super::OPT_birth_force_descend as usize] = force_descend;
+            });
+            st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+            st.borg.ready_morgoth = ready;
+            st.borg.trait_[BI_KING as usize] = i32::from(king);
+            st.borg.mon.scary = scary;
+            st.borg.stair_less = inherited;
+            st.borg.avoidance = 10;
+            st.cave.grid_mut(st.borg.c).feat = super::FEAT_LESS as u8;
+
+            let (stair_less, _) = super::choose_stairs(&mut st, 11);
+
+            assert_eq!(stair_less, expected_request, "{case}");
+            assert_eq!(st.borg.stair_less, inherited, "{case}");
+            let log = st.log.pending();
+            let ascent_notes: Vec<_> = log.iter()
+                .map(String::as_str)
+                .filter(|note| matches!(*note, SCARY | DANGER))
+                .collect();
+            assert_eq!(ascent_notes, notes, "{case}");
+        }
+    }
+
+    #[test]
     fn caution_uses_new_stair_requests_in_the_same_check() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
