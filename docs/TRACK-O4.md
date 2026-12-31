@@ -195,11 +195,14 @@ monster can still request ascent without emitting the ordinary ascent
 notes. Force descent suppresses new requests and preserves an inherited
 request for the movement guard to handle.
 
-The down-stair preparation regression covers the turn before descent.
+[#662](https://github.com/diegoami/borg-rs/pull/662) covers the turn before descent.
 At 60 percent mana, haste takes priority over resistance. With haste
 active, two resistances permit the resistance spell and three suffice
 for descent. Low mana or fleeing skips preparation. A successful cast
 records its own no-rest duration and uses the turn before movement.
+The fixture also checks the terrain before preparation. With a descent
+request and a spell ready, a floor tile or an up stair leaves the command
+queue and the no-rest timer empty.
 
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust

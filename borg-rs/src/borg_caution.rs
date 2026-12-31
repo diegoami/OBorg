@@ -1280,7 +1280,7 @@ mod engine_free_tests {
     }
 
     #[test]
-    fn caution_prepares_before_taking_down_stairs() {
+    fn caution_prepares_and_descends_only_on_down_stairs() {
         use crate::borg_execute::{apply_records, Record};
         use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
         use crate::borg_headers::borg_magic_h::{HASTE_SELF, RESISTANCE};
@@ -1288,15 +1288,18 @@ mod engine_free_tests {
         use crate::borg_magic::{BorgMagic, BORG_MAGIC_TEST};
         use crate::borg_types::{MenuEntry, Slot, SpellIdx};
         use crate::headers::list_stats_h::STAT_INT;
+        use crate::headers::list_terrain_h::{FEAT_FLOOR, FEAT_LESS, FEAT_MORE};
         use crate::headers::list_tvals_h::TV_MAGIC_BOOK;
         use crate::knowledge::{ClassBook, ClassSpell};
 
-        for (case, mana, fleeing, hasted, resists, prep) in [
-            ("haste before resistance at 60 percent mana", 6, false, false, 0, Some((0, 5000))),
-            ("resistance with haste and two resists", 6, false, true, 2, Some((1, 21000))),
-            ("three resists suffice when hasted", 6, false, true, 3, None),
-            ("low mana", 5, false, false, 0, None),
-            ("fleeing", 6, true, false, 0, None),
+        for (case, terrain, mana, fleeing, hasted, resists, prep) in [
+            ("haste before resistance at 60 percent mana", FEAT_MORE, 6, false, false, 0, Some((0, 5000))),
+            ("resistance with haste and two resists", FEAT_MORE, 6, false, true, 2, Some((1, 21000))),
+            ("three resists suffice when hasted", FEAT_MORE, 6, false, true, 3, None),
+            ("low mana", FEAT_MORE, 5, false, false, 0, None),
+            ("fleeing", FEAT_MORE, 6, true, false, 0, None),
+            ("floor with preparation available", FEAT_FLOOR, 6, false, false, 0, None),
+            ("up stair with preparation available", FEAT_LESS, 6, false, false, 0, None),
         ] {
             let mut st = crate::test_state::warrior_in_a_room_knowing(
                 |knowledge| {
@@ -1327,7 +1330,7 @@ mod engine_free_tests {
             st.borg.temp.res_elec = resists >= 3;
             st.borg.trait_[super::BI_CURSP as usize] = mana;
             st.borg.trait_[BI_MAXSP as usize] = 10;
-            st.cave.grid_mut(st.borg.c).feat = super::FEAT_MORE as u8;
+            st.cave.grid_mut(st.borg.c).feat = terrain as u8;
             st.borg.book_idx[0] = 0;
             st.magic.magics = [(c"Haste Self", HASTE_SELF), (c"Resistance", RESISTANCE)]
                 .into_iter().enumerate()
@@ -1341,7 +1344,8 @@ mod engine_free_tests {
                 }).collect();
             let mut rng = crate::rng::QuickRng { value: 7 };
 
-            assert!(super::borg_caution(&mut st, &mut rng), "{case}");
+            let acted = super::borg_caution(&mut st, &mut rng);
+            assert_eq!(acted, terrain == FEAT_MORE, "{case}");
             let prep_records: Vec<_> = st.cmds.records().into_iter()
                 .filter(|record| matches!(record, Record::SpellCast(_) | Record::NoRestPrep(_)))
                 .collect();
@@ -1350,7 +1354,8 @@ mod engine_free_tests {
                 assert_eq!(st.cmds.recorded(), [Command::Cast { book: Slot(0), spell: MenuEntry(spell as i32) }], "{case}");
                 assert_eq!(prep_records, [Record::SpellCast(spell), Record::NoRestPrep(turns)], "{case}");
             } else {
-                assert_eq!(st.cmds.recorded(), [Command::GoDown], "{case}");
+                let expected: &[Command] = if terrain == FEAT_MORE { &[Command::GoDown] } else { &[] };
+                assert_eq!(st.cmds.recorded(), expected, "{case}");
                 assert!(prep_records.is_empty(), "{case}");
             }
             apply_records(&mut st);
