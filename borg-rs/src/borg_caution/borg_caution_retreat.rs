@@ -7,13 +7,9 @@ use super::*;
 use crate::borg_execute::{borg_record, Record};
 use crate::borg_goal::GoalChange;
 
-/// Notes on where the Borg stands: on a glyph, on stairs. Returns
-/// `(on_upstair, on_dnstair)`, which C sets to `false` when the Borg stands
-/// on such stairs (and leaves `false` otherwise).
-pub(super) fn note_standing(st: &BorgState) -> (bool, bool) {
-    let mut on_upstair = false;
-    let mut on_dnstair = false;
-
+/// Log remembered glyphs and stairs at the Borg's position. The donor's
+/// standing-stair flags stay false even when a remembered stair matches.
+pub(super) fn note_standing(st: &BorgState) {
     // Comment on glyph
     let mut i = 0;
     while i < i32::from(st.glyph.track.num) {
@@ -31,7 +27,6 @@ pub(super) fn note_standing(st: &BorgState) -> (bool, bool) {
         if st.stairs.less.y[iu] == st.borg.c.y && st.stairs.less.x[iu] == st.borg.c.x {
             // if standing on one
             borg_note(&st.log, "# Standing on up-stairs");
-            on_upstair = false;
         }
         i += 1;
     }
@@ -42,11 +37,9 @@ pub(super) fn note_standing(st: &BorgState) -> (bool, bool) {
         if st.stairs.more.y[iu] == st.borg.c.y && st.stairs.more.x[iu] == st.borg.c.x {
             // if standing on one
             borg_note(&st.log, "# Standing on dn-stairs");
-            on_dnstair = false;
         }
         i += 1;
     }
-    (on_upstair, on_dnstair)
 }
 
 /// The distance of the nearest stair of `track` without a monster on it,

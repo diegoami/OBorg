@@ -176,10 +176,16 @@ in both patched cases. Vanilla follows the inherited request.
 recent up-stair flee timer permits climbing in the patched build. Vanilla climbs on an inherited ascent request. Force descent
 blocks both routes.
 
-The caution terrain regression covers both directions in both builds. A
+[#659](https://github.com/diegoami/borg-rs/pull/659) covers both stair
+directions in both builds. A
 remembered stair at the Borg's position emits the standing note. The Borg
 executes an inherited stair request only when the current grid has the
 matching stair terrain.
+
+Both donors keep the standing-stair flags false. Caution now calls
+`note_standing` for the glyph and stair messages and uses the grid's
+terrain directly for movement. Danger alone does not initiate a stair
+request through the former standing-stair condition.
 
 The ascent request regression covers the decision before movement. Morgoth
 readiness or king status suppresses the ordinary up-stair request. A scary

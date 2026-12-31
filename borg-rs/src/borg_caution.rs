@@ -334,7 +334,7 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
         }
     }
     // Comment on glyph and stairs
-    let (on_upstair, on_dnstair) = note_standing(st);
+    note_standing(st);
 
     if !st.borg.goal.fleeing {
         // Start being cautious and trying to not die
@@ -496,13 +496,7 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
     let avoidance = i32::from(st.borg.avoidance);
     let (mut stair_less, mut stair_more) = (st.borg.stair_less, st.borg.stair_more);
     // Leaving or Fleeing, take stairs
-    if st.borg.goal.leaving
-        || st.borg.goal.fleeing
-        || st.borg.mon.scary
-        || ((pos_danger > avoidance || (st.borg.tr(BI_CLEVEL) < 5 && pos_danger > avoidance / 2))
-            && on_upstair)
-    // danger and standing on stair
-    {
+    if st.borg.goal.leaving || st.borg.goal.fleeing || st.borg.mon.scary {
         (stair_less, stair_more) = choose_stairs(st, pos_danger);
         borg_record(&st.cmds, Record::StairLess(stair_less));
         borg_record(&st.cmds, Record::StairMore(stair_more));
@@ -511,7 +505,7 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
     // Take stairs up
     if (stair_less || just_fled(st.borg.time.now, st.borg.time.flee_less)) && !st.game.opt(OPT_birth_force_descend) {
         // Usable stairs
-        if u32::from(st.cave.grid(st.borg.c).feat) == FEAT_LESS || on_upstair {
+        if u32::from(st.cave.grid(st.borg.c).feat) == FEAT_LESS {
             // Log it
             borg_note(&st.log, "# Leaving via up stairs.");
 
@@ -541,7 +535,7 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
     // Take stairs down
     if (stair_more || just_fled(st.borg.time.now, st.borg.time.flee_more)) && st.borg.goal.recalling == 0 {
         // Usable stairs
-        if u32::from(st.cave.grid(st.borg.c).feat) == FEAT_MORE || on_dnstair {
+        if u32::from(st.cave.grid(st.borg.c).feat) == FEAT_MORE {
             if borg_prep_leave_level_spells(st) {
                 return true;
             }
