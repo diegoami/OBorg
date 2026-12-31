@@ -1286,6 +1286,85 @@ mod engine_free_tests {
     }
 
     #[test]
+    fn caution_prepares_before_taking_down_stairs() {
+        use crate::borg_execute::{apply_records, Record};
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+        use crate::borg_headers::borg_magic_h::{HASTE_SELF, RESISTANCE};
+        use crate::borg_headers::borg_trait_h::BI_MAXSP;
+        use crate::borg_magic::{BorgMagic, BORG_MAGIC_TEST};
+        use crate::borg_types::{MenuEntry, Slot, SpellIdx};
+        use crate::headers::list_stats_h::STAT_INT;
+        use crate::headers::list_tvals_h::TV_MAGIC_BOOK;
+        use crate::knowledge::{ClassBook, ClassSpell};
+
+        for (case, mana, fleeing, hasted, resists, prep) in [
+            ("haste before resistance at 60 percent mana", 6, false, false, 0, Some((0, 5000))),
+            ("resistance with haste and two resists", 6, false, true, 2, Some((1, 21000))),
+            ("three resists suffice when hasted", 6, false, true, 3, None),
+            ("low mana", 5, false, false, 0, None),
+            ("fleeing", 6, true, false, 0, None),
+        ] {
+            let mut st = crate::test_state::warrior_in_a_room_knowing(
+                |knowledge| {
+                    let class = &mut knowledge.classes[0];
+                    class.total_spells = 2;
+                    class.books = vec![ClassBook {
+                        tval: TV_MAGIC_BOOK as i32,
+                        num_spells: 2,
+                        spells: (0..2).map(|index| ClassSpell {
+                            sidx: SpellIdx(index),
+                            realm_stat: Some(STAT_INT as i32),
+                            ..ClassSpell::default()
+                        }).collect(),
+                        ..ClassBook::default()
+                    }];
+                },
+                |game| {
+                    game.spell_flags = vec![1; 2];
+                    game.spell_chances = crate::game_view::Lazy::known(Some(vec![5; 2]));
+                },
+            );
+            st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+            st.borg.stair_more = true;
+            st.borg.goal.fleeing = fleeing;
+            st.borg.temp.fast = hasted;
+            st.borg.temp.res_fire = resists >= 1;
+            st.borg.temp.res_acid = resists >= 2;
+            st.borg.temp.res_elec = resists >= 3;
+            st.borg.trait_[super::BI_CURSP as usize] = mana;
+            st.borg.trait_[BI_MAXSP as usize] = 10;
+            st.cave.grid_mut(st.borg.c).feat = super::FEAT_MORE as u8;
+            st.borg.book_idx[0] = 0;
+            st.magic.magics = [(c"Haste Self", HASTE_SELF), (c"Resistance", RESISTANCE)]
+                .into_iter().enumerate()
+                .map(|(index, (name, spell_enum))| BorgMagic {
+                    name,
+                    spell_enum,
+                    book_offset: index as i32,
+                    status: BORG_MAGIC_TEST,
+                    power: 1,
+                    ..BorgMagic::default()
+                }).collect();
+            let mut rng = crate::rng::QuickRng { value: 7 };
+
+            assert!(super::borg_caution(&mut st, &mut rng), "{case}");
+            let prep_records: Vec<_> = st.cmds.records().into_iter()
+                .filter(|record| matches!(record, Record::SpellCast(_) | Record::NoRestPrep(_)))
+                .collect();
+            assert_eq!(st.borg.no_rest_prep, 0, "{case}");
+            if let Some((spell, turns)) = prep {
+                assert_eq!(st.cmds.recorded(), [Command::Cast { book: Slot(0), spell: MenuEntry(spell as i32) }], "{case}");
+                assert_eq!(prep_records, [Record::SpellCast(spell), Record::NoRestPrep(turns)], "{case}");
+            } else {
+                assert_eq!(st.cmds.recorded(), [Command::GoDown], "{case}");
+                assert!(prep_records.is_empty(), "{case}");
+            }
+            apply_records(&mut st);
+            assert_eq!(st.borg.no_rest_prep, prep.map_or(0, |(_, turns)| turns), "{case}");
+        }
+    }
+
+    #[test]
     fn caution_preserves_dive_intent_during_recall() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_trait_h::BI_ISHUNGRY;
