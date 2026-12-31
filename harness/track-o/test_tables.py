@@ -13,11 +13,11 @@ build's commit:
   `PY_FOOD_MAX`, as player-timed.c sets them: the FOOD grades of
   player_timed.txt times `food-value` (constants.txt);
 - the svals of the light sources, the Potions of Cure Light and Critical
-  Wounds, Phase Door and the Ration of Food (object.txt, in the order of their kind: a tval's svals
-  count from 1);
+  Wounds, Phase Door, Word of Recall and the Ration of Food (object.txt, in
+  the order of their kind: a tval's svals count from 1);
 - a few object kinds (object.txt): the Wooden Torch, the Ration of Food,
-  the Potions of Cure Light, Serious and Critical Wounds and the Scroll of
-  Phase Door, with their tval, sval, cost and effects (the effect's index
+  the Potions of Cure Light, Serious and Critical Wounds and the Scrolls of
+  Phase Door and Word of Recall, with their tval, sval, cost and effects (the effect's index
   in list-effects.h after `EF_NONE`, its subtype as effects.c's
   `effect_subtype` reads it: a timed effect's index in
   list-player-timed.h, a nourishment's mode), at the test table's own
@@ -221,6 +221,7 @@ def main():
                               ("potion", "Cure Light Wounds", "SV_POTION_CLW"),
                               ("potion", "Cure Critical Wounds", "SV_POTION_CCW"),
                               ("scroll", "Phase Door", "SV_SCROLL_PHASE"),
+                              ("scroll", "Word of Recall", "SV_SCROLL_RECALL"),
                               ("food", "Ration of Food", "SV_FOOD_RATION")]:
         w(f"/// The sval of the {kind} {name} (object.txt)")
         w(f"pub(crate) const {const}: u8 = {sval(kind, name)};")
@@ -243,7 +244,8 @@ def main():
                               ("potion", "Cure Light Wounds", "KIND_CLW"),
                               ("potion", "Cure Serious Wounds", "KIND_CSW"),
                               ("potion", "Cure Critical Wounds", "KIND_CCW"),
-                              ("scroll", "Phase Door", "KIND_PHASE")]:
+                              ("scroll", "Phase Door", "KIND_PHASE"),
+                              ("scroll", "Word of Recall", "KIND_RECALL")]:
         rec = next(r for r in records("object.txt")
                    if dict(r).get("type") == kind and re.sub(r"^& |~", "", dict(r)["name"]) == name)
         effs = []

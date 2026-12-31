@@ -45,6 +45,8 @@ pub(crate) const SV_POTION_CLW: u8 = 8;
 pub(crate) const SV_POTION_CCW: u8 = 10;
 /// The sval of the scroll Phase Door (object.txt)
 pub(crate) const SV_SCROLL_PHASE: u8 = 1;
+/// The sval of the scroll Word of Recall (object.txt)
+pub(crate) const SV_SCROLL_RECALL: u8 = 24;
 /// The sval of the food Ration of Food (object.txt)
 pub(crate) const SV_FOOD_RATION: u8 = 5;
 
@@ -60,6 +62,7 @@ pub(crate) const KIND_CLW: u32 = 3;
 pub(crate) const KIND_CSW: u32 = 4;
 pub(crate) const KIND_CCW: u32 = 5;
 pub(crate) const KIND_PHASE: u32 = 6;
+pub(crate) const KIND_RECALL: u32 = 7;
 
 /// `k_info` for the tests: a blank kind 0 and the kinds above (object.txt:
 /// tval, sval, cost, the effects as `(index, subtype)`), each of its base's
@@ -84,6 +87,7 @@ pub(crate) fn kinds() -> Vec<crate::knowledge::Kind> {
         kind(4, TV_POTION, 9, 70, "Cure Serious Wounds", vec![(3, 0), (8, 2), (8, 8), (8, 4), (6, 0)]),
         kind(5, TV_POTION, 10, 200, "Cure Critical Wounds", vec![(3, 0), (8, 2), (8, 8), (8, 7), (8, 9), (8, 25), (8, 4), (6, 0)]),
         kind(6, TV_SCROLL, 1, 15, "Phase Door", vec![(58, 0)]),
+        kind(7, TV_SCROLL, 24, 125, "Word of Recall", vec![(26, 0)]),
     ]
 }
 
