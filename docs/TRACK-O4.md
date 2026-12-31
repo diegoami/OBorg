@@ -182,10 +182,12 @@ remembered stair at the Borg's position emits the standing note. The Borg
 executes an inherited stair request only when the current grid has the
 matching stair terrain.
 
-Both donors keep the standing-stair flags false. Caution now calls
-`note_standing` for the glyph and stair messages and uses the grid's
-terrain directly for movement. Danger alone does not initiate a stair
-request through the former standing-stair condition.
+[#663](https://github.com/diegoami/borg-rs/pull/663) removes the standing-stair
+flags. The patched C donor initializes them to false and assigns false
+when a remembered stair matches. The vanilla C donor does the same.
+Caution still emits the glyph and stair messages and uses the grid's terrain
+directly for movement. Danger alone does not initiate a stair request through
+the former standing-stair condition. [Patched declarations](https://github.com/diegoami/borg-rs/blob/2505941e18a5b1fe0079eb5567d1682ac78f8000/angband/src/borg/borg-caution.c#L841-L842), [patched assignments](https://github.com/diegoami/borg-rs/blob/2505941e18a5b1fe0079eb5567d1682ac78f8000/angband/src/borg/borg-caution.c#L1012-L1034), [vanilla declarations](https://github.com/diegoami/borg-rs/blob/efb6a2d0c8d7839aada9dac740f1ae3fb820bae5/angband/src/borg/borg-caution.c#L832-L833), [vanilla assignments](https://github.com/diegoami/borg-rs/blob/efb6a2d0c8d7839aada9dac740f1ae3fb820bae5/angband/src/borg/borg-caution.c#L1003-L1025).
 
 The ascent request regression covers the decision before movement. Morgoth
 readiness or king status suppresses the ordinary up-stair request. A scary
