@@ -1366,6 +1366,89 @@ mod engine_free_tests {
         }
     }
 
+    fn fleeing_with_recall_scroll(recalling: i32) -> crate::state::BorgState {
+        use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
+        use crate::test_state::{carry, snapshot, think_before_dungeon, warrior_in_a_room};
+        use crate::test_tables::{KIND_RATION, KIND_RECALL, SV_FOOD_RATION, SV_SCROLL_RECALL};
+
+        let mut st = warrior_in_a_room();
+        st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+        st.item_val.sv_food_ration = i32::from(SV_FOOD_RATION);
+        st.item_val.sv_scroll_word_of_recall = i32::from(SV_SCROLL_RECALL);
+        carry(&mut st, 0, KIND_RATION, 5, "5 Rations of Food");
+        carry(&mut st, 1, KIND_RECALL, 1, "a Scroll of Word of Recall");
+        snapshot(&mut st);
+        think_before_dungeon(&mut st);
+        st.borg.goal.fleeing = true;
+        st.borg.goal.recalling = recalling;
+        st.borg.ready_morgoth = 0;
+        st.borg.stair_less = recalling != 0;
+        st
+    }
+
+    fn assert_stair_recall_case(
+        terrain: u8,
+        recalling: i32,
+        commands: &[Command],
+        records: &[crate::borg_execute::Record],
+        next_descent: bool,
+    ) {
+        let mut st = fleeing_with_recall_scroll(recalling);
+        st.cave.grid_mut(st.borg.c).feat = terrain;
+        let mut rng = crate::rng::QuickRng { value: 7 };
+
+        assert!(super::borg_caution(&mut st, &mut rng));
+        assert_eq!(st.cmds.recorded(), commands);
+        assert_eq!(st.cmds.records(), records);
+        assert_eq!((st.borg.stair_less, st.borg.stair_more), (recalling != 0, false));
+        crate::borg_execute::apply_records(&mut st);
+        assert_eq!((st.borg.stair_less, st.borg.stair_more), (true, next_descent));
+        assert_eq!(st.borg.goal.recalling, recalling);
+    }
+
+    #[test]
+    fn caution_uses_up_stair_before_starting_recall() {
+        use crate::borg_execute::Record;
+        use crate::headers::list_terrain_h::FEAT_LESS;
+
+        assert_stair_recall_case(
+            FEAT_LESS as u8,
+            0,
+            &[Command::GoUp],
+            &[Record::StairLess(true), Record::StairMore(true)],
+            true,
+        );
+    }
+
+    #[test]
+    fn caution_starts_recall_without_known_stairs() {
+        use crate::borg_execute::Record;
+        use crate::borg_goal::GoalChange;
+        use crate::borg_types::Slot;
+        use crate::headers::list_terrain_h::FEAT_FLOOR;
+
+        assert_stair_recall_case(
+            FEAT_FLOOR as u8,
+            0,
+            &[Command::Escape, Command::Escape, Command::Read(Slot(1)), Command::Escape],
+            &[Record::StairLess(true), Record::StairMore(true), Record::Goal(GoalChange::ClearShop)],
+            true,
+        );
+    }
+
+    #[test]
+    fn caution_rests_for_pending_recall_before_using_up_stair() {
+        use crate::borg_execute::Record;
+        use crate::headers::list_terrain_h::FEAT_LESS;
+
+        let records = if cfg!(feature = "vanilla-angband") {
+            &[Record::ForgetMultiplierKill][..]
+        } else {
+            &[]
+        };
+        assert_stair_recall_case(FEAT_LESS as u8, 1000, &[Command::RestTurns(500)], records, false);
+    }
+
     #[test]
     fn caution_preserves_dive_intent_during_recall() {
         use crate::borg_execute::Record;
