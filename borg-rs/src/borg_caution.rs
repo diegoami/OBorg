@@ -1626,22 +1626,30 @@ mod engine_free_tests {
     /// official Angband commit `f514618`; the C fixture is
     /// `tools/recall-rest-scenario.c` in patched-borg-c): a safe, fed
     /// Warrior on dungeon level 5 with five rations, Recall active, given
-    /// a timed effect, whether it is fleeing, the pack's extra potions
-    /// (kind, quantity) and the monsters beside it. Returns the commands
-    /// the decision recorded.
-    fn recall_wait(timed: Option<usize>, fleeing: bool, extra: &[(u32, u8, &str)], monsters: &[(u16, i32, i32, i16, bool)]) -> Vec<Command> {
-        use crate::test_tables::KIND_RATION;
+    /// a timed effect, whether it is fleeing, whether it is wounded with
+    /// a cure available, and the monsters beside it. Returns the commands.
+    fn recall_wait(
+        timed: Option<usize>,
+        fleeing: bool,
+        wounded_with_cure: bool,
+        monsters: &[(u16, i32, i32, i16, bool)],
+    ) -> Vec<Command> {
+        use crate::test_tables::{KIND_CLW, KIND_RATION, SV_POTION_CLW};
         let mut st = crate::test_state::warrior_in_a_room_with(|v| {
             if let Some(t) = timed {
                 v.timed[t] = 10;
+            }
+            if wounded_with_cure {
+                v.notice.as_mut().unwrap().chp = 1;
             }
         });
         // The item tables are read from the game in play (`borg_init_item_val`);
         // here the one sval the food count needs is set by hand.
         st.item_val.sv_food_ration = i32::from(crate::test_tables::SV_FOOD_RATION);
         crate::test_state::carry(&mut st, 0, KIND_RATION, 5, "5 Rations of Food");
-        for (slot, &(kind, qty, name)) in extra.iter().enumerate() {
-            crate::test_state::carry(&mut st, slot + 1, kind, qty, name);
+        if wounded_with_cure {
+            st.item_val.sv_potion_cure_light = i32::from(SV_POTION_CLW);
+            crate::test_state::carry(&mut st, 1, KIND_CLW, 3, "3 Potions of Cure Light Wounds");
         }
         for &(r, x, y, hp, awake) in monsters {
             crate::test_state::add_monster(&mut st, crate::borg_types::RaceIdx(r), x, y, hp, awake);
@@ -1659,24 +1667,30 @@ mod engine_free_tests {
     #[test]
     fn recall_wait_rests_only_when_not_poisoned_or_cut() {
         use crate::headers::list_player_timed_h::{TMD_CUT, TMD_POISONED};
-        let rest = vec![Command::RestTurns(500)];
-        // Controls: a healthy Borg rests, calm or fleeing (both builds)
-        assert_eq!(recall_wait(None, false, &[], &[]), rest);
-        assert_eq!(recall_wait(None, true, &[], &[]), rest);
-        // The four affliction cases: poisoned or cut, calm or fleeing, no
-        // cure in the pack. The stock Borg rests until it dies; the carry
-        // does not rest.
+        let rest = [Command::RestTurns(500)];
+        assert_eq!(recall_wait(None, false, false, &[]), rest);
+        assert_eq!(recall_wait(None, true, false, &[]), rest);
         // The unmodified vanilla build still follows the upstream donor.
         let stock = cfg!(feature = "vanilla-angband") && !cfg!(feature = "pborg-policy");
         for t in [TMD_POISONED as usize, TMD_CUT as usize] {
             for fleeing in [false, true] {
-                assert_eq!(recall_wait(Some(t), fleeing, &[], &[]) == rest, stock, "timed {t} fleeing {fleeing}");
+                let commands = recall_wait(Some(t), fleeing, false, &[]);
+                assert_eq!(commands.contains(&rest[0]), stock, "timed {t} fleeing {fleeing}");
             }
         }
-        // Control: poisoned and fleeing with a cure in the pack still
-        // acts (it is not the rest), as the C fixture's cure case
-        let clw = [(crate::test_tables::KIND_CLW, 3, "3 Potions of Cure Light Wounds")];
-        assert_eq!(recall_wait(Some(TMD_POISONED as usize), true, &clw, &[]) == rest, stock);
+    }
+
+    #[test]
+    fn recall_wait_retries_healing_while_fleeing() {
+        use crate::borg_types::Slot;
+        use crate::headers::list_player_timed_h::TMD_POISONED;
+
+        let commands = recall_wait(Some(TMD_POISONED as usize), true, true, &[]);
+        if cfg!(feature = "vanilla-angband") && !cfg!(feature = "pborg-policy") {
+            assert_eq!(commands, [Command::RestTurns(500)]);
+        } else {
+            assert!(commands.contains(&Command::Quaff(Slot(1))), "{commands:?}");
+        }
     }
 
     #[test]
@@ -1687,7 +1701,7 @@ mod engine_free_tests {
         use crate::test_tables::FLOATING_EYE as E;
         let rest = vec![Command::RestTurns(500)];
         for t in [None, Some(TMD_POISONED as usize)] {
-            assert_ne!(recall_wait(t, true, &[], &[(E, 51, 30, 11, true)]), rest);
+            assert_ne!(recall_wait(t, true, false, &[(E, 51, 30, 11, true)]), rest);
         }
     }
 
