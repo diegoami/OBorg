@@ -119,6 +119,8 @@ def start(binary, profile, character, arguments, *, lock_fd=9, data_source=None,
     env = environment()
     env.update({k: v for k, v in os.environ.items() if k.startswith('ANGBAND_X11_')})
     env['BORG_RECORD_DIR'] = str(output)
+    # Schema v2 restores the captured frontend environment before replay.
+    env['BORG_REPLAY_SYS'] = record['frontend']
     human_environment(record, env, output)
     env['TZ'] = ':' + str(bundle / 'runtime/timezone') if zone == 'frozen-file' else zone
     if env['TZ'] is None:
@@ -243,6 +245,20 @@ def validate(bundle, require_complete=True):
     return record
 
 
+def native_replay_input(source, staging):
+    """Keep GUI wrapper artifacts outside a schema-v2 replay input."""
+    metadata = source / 'recording.json'
+    if (not metadata.is_file()
+            or json.loads(metadata.read_text()).get('schema') != 'angband-recorder-streams@2'):
+        return source
+    sidecars = {'human-ready.json', 'human-approved', 'combat.jsonl'}
+    if not any((source / name).exists() for name in sidecars):
+        return source
+    shutil.copytree(source, staging, symlinks=True,
+                    ignore=lambda path, names: sidecars.intersection(names) if Path(path) == source else ())
+    return staging
+
+
 @serialized
 def verify(bundle, output=None, timeout=None, *, engine=None):
     bundle = bundle.resolve()
@@ -264,7 +280,8 @@ def verify(bundle, output=None, timeout=None, *, engine=None):
         geometry = json.loads((bundle / 'run/geometry.json').read_text())
         env = environment()
         env['TZ'] = ':' + str(bundle / 'runtime/timezone') if record['timezone'] == 'frozen-file' else record['timezone']
-        env.update(BORG_RECORD_DIR=str(output_run), BORG_REPLAY_DIR=str(bundle / 'run'), BORG_REPLAY_SYS=record['frontend'],
+        native_input = native_replay_input(bundle / 'run', temporary / 'native-input')
+        env.update(BORG_RECORD_DIR=str(output_run), BORG_REPLAY_DIR=str(native_input), BORG_REPLAY_SYS=record['frontend'],
                    BORG_REPLAY_WIDTH=str(geometry['width']), BORG_REPLAY_HEIGHT=str(geometry['height']), BORG_REPLAY_KEY_SIZE=str(geometry['key_size']),
                    BORG_REPLAY_SOFT_CURSOR=str(geometry['soft_cursor']), BORG_REPLAY_COMPLEX_INPUT=str(geometry['complex_input']))
         human_environment(record, env, output_run)

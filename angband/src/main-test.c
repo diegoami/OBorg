@@ -1,3 +1,6 @@
+#ifdef BORG_RECORDING
+#include "native-replay.h"
+#endif
 /**
  * \file main-test.c
  * \brief Pseudo-UI for end-to-end testing.
@@ -288,7 +291,7 @@ static void term_data_link(int i) {
 #endif
 
 #ifdef BORG_RECORDING
-    if (getenv("BORG_REPLAY_DIR")) {
+    if (ar_replaying()) {
         t->soft_cursor = getenv("BORG_REPLAY_SOFT_CURSOR") && atoi(getenv("BORG_REPLAY_SOFT_CURSOR"));
         t->complex_input = getenv("BORG_REPLAY_COMPLEX_INPUT") && atoi(getenv("BORG_REPLAY_COMPLEX_INPUT"));
     }
@@ -327,9 +330,12 @@ errr init_test(int argc, char *argv[]) {
 	 * test.
 	 */
 #ifdef BORG_RECORDING
-	if (!getenv("BORG_REPLAY_DIR"))
+    /* The test frontend also replays X11 sessions. Preserve their selected
+     * save, while native test sessions reset it on both capture and replay. */
+    const char *frontend = getenv("BORG_REPLAY_SYS");
+    if (!ar_replaying() || !frontend || streq(frontend, "test"))
 #endif
-	savefile[0] = '\0';
+    savefile[0] = '\0';
 
 	term_data_link(0);
 	return 0;

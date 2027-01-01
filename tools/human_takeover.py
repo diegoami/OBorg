@@ -496,7 +496,8 @@ def _prepare_gui(bundle, turn, output=None, timeout=600):
         geometry = json.loads((bundle / 'run/geometry.json').read_text())
         env = gui.environment()
         env['TZ'] = ':' + str(bundle / 'runtime/timezone') if record['timezone'] == 'frozen-file' else record['timezone']
-        env.update(BORG_RECORD_DIR=str(run), BORG_REPLAY_DIR=str(bundle / 'run'), BORG_REPLAY_SYS=record['frontend'],
+        native_input = gui.native_replay_input(bundle / 'run', output / 'native-input')
+        env.update(BORG_RECORD_DIR=str(run), BORG_REPLAY_DIR=str(native_input), BORG_REPLAY_SYS=record['frontend'],
             BORG_REPLAY_WIDTH=str(geometry['width']), BORG_REPLAY_HEIGHT=str(geometry['height']),
             BORG_REPLAY_KEY_SIZE=str(geometry['key_size']), BORG_REPLAY_SOFT_CURSOR=str(geometry['soft_cursor']),
             BORG_REPLAY_COMPLEX_INPUT=str(geometry['complex_input']), BORG_TAKEOVER_GUI='1',
