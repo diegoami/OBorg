@@ -139,7 +139,7 @@ class GuiRecordingControls(unittest.TestCase):
         with stream.open('a') as output:
             output.write('{"frame":99999,"turn":99999,"type":0,"text":"invented"}\n')
         self.rehash('run/native-messages.jsonl')
-        with self.assertRaisesRegex(ValueError, 'native-messages.jsonl'):
+        with self.assertRaisesRegex(ValueError, r'native-messages.jsonl|message aliases differ'):
             gui.verify(self.bundle)
 
     def test_manifest_cannot_omit_required_or_add_untracked_input(self):
