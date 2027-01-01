@@ -10,6 +10,29 @@ import borg_gui as gui
 import borg_runtime as runtime
 
 
+class NativeReplayInputTests(unittest.TestCase):
+    def test_only_gui_sidecars_are_excluded_from_schema_v2_replay(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / 'run'
+            source.mkdir()
+            metadata = source / 'recording.json'
+            metadata.write_text(json.dumps({'schema': 'angband-recorder-streams@1'}))
+            sidecar = source / 'human-ready.json'
+            sidecar.write_text('{}')
+            staging = root / 'input'
+            self.assertEqual(gui.native_replay_input(source, staging), source)
+            self.assertFalse(staging.exists())
+
+            metadata.write_text(json.dumps({'schema': 'angband-recorder-streams@2'}))
+            (source / 'unknown.json').write_text('{}')
+            (source / 'combat.jsonl').write_text('')
+            self.assertEqual(gui.native_replay_input(source, staging), staging)
+            self.assertEqual({path.name for path in staging.iterdir()},
+                             {'recording.json', 'unknown.json', 'combat.jsonl'})
+            self.assertTrue(sidecar.exists())
+
+
 @unittest.skipUnless(os.environ.get('BORG_GUI_TEST_RECORDING'), 'set BORG_GUI_TEST_RECORDING to a complete GUI fixture recording')
 class GuiRecordingControls(unittest.TestCase):
     def setUp(self):
@@ -116,7 +139,7 @@ class GuiRecordingControls(unittest.TestCase):
         with stream.open('a') as output:
             output.write('{"frame":99999,"turn":99999,"type":0,"text":"invented"}\n')
         self.rehash('run/native-messages.jsonl')
-        with self.assertRaisesRegex(ValueError, 'native-messages.jsonl'):
+        with self.assertRaisesRegex(ValueError, r'native-messages.jsonl|message aliases differ'):
             gui.verify(self.bundle)
 
     def test_manifest_cannot_omit_required_or_add_untracked_input(self):

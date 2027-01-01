@@ -99,8 +99,9 @@ def start(binary, profile, character, arguments, *, lock_fd=9, data_source=None,
     output.mkdir()
     session_archive = output / 'archive'
     shutil.copytree(initial / 'archive', session_archive)
+    frontend = 'x11'
     record = {'schema': SCHEMA, 'status': 'recording', 'character': character,
-              'arguments': arguments, 'frontend': 'x11',
+              'arguments': arguments, 'frontend': frontend,
               'verification_model': 'rerun frozen Rust executable with original terminal polls/events, clock, RNG initialization PID, and file-read bytes; compare actions, frames, world fingerprints and final native save',
               'scope': 'engine observations; fresh Borg memory on load; no whole-private-Borg-state claim',
               'build_id': {'git_rev': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
@@ -119,6 +120,9 @@ def start(binary, profile, character, arguments, *, lock_fd=9, data_source=None,
     env = environment()
     env.update({k: v for k, v in os.environ.items() if k.startswith('ANGBAND_X11_')})
     env['BORG_RECORD_DIR'] = str(output)
+    # Capture the frontend now. Schema v2 clears caller-supplied values of
+    # sealed variables and restores this value before replay startup.
+    env['BORG_REPLAY_SYS'] = frontend
     human_environment(record, env, output)
     env['TZ'] = ':' + str(bundle / 'runtime/timezone') if zone == 'frozen-file' else zone
     if env['TZ'] is None:
@@ -127,7 +131,8 @@ def start(binary, profile, character, arguments, *, lock_fd=9, data_source=None,
     print('Replay:', ROOT / 'replay-borg.py', bundle, flush=True)
     started = time.monotonic()
     with (output / 'engine.log').open('w') as log:
-        child = subprocess.Popen(command(frozen / 'angband', frozen / 'lib', profile, character, arguments, archive=session_archive),
+        child = subprocess.Popen(command(frozen / 'angband', frozen / 'lib', profile, character,
+                                         arguments, frontend=frontend, archive=session_archive),
                                  cwd=frozen, env=env, stdout=log, stderr=subprocess.STDOUT, pass_fds=(lock_fd,))
         try:
             if on_start is not None:
@@ -243,6 +248,20 @@ def validate(bundle, require_complete=True):
     return record
 
 
+def native_replay_input(source, staging):
+    """Keep GUI wrapper artifacts outside a schema-v2 replay input."""
+    metadata = source / 'recording.json'
+    if (not metadata.is_file()
+            or json.loads(metadata.read_text()).get('schema') != 'angband-recorder-streams@2'):
+        return source
+    sidecars = {'human-ready.json', 'human-approved'}
+    if not any((source / name).exists() for name in sidecars):
+        return source
+    shutil.copytree(source, staging, symlinks=True,
+                    ignore=lambda path, names: sidecars.intersection(names) if Path(path) == source else ())
+    return staging
+
+
 @serialized
 def verify(bundle, output=None, timeout=None, *, engine=None):
     bundle = bundle.resolve()
@@ -264,7 +283,8 @@ def verify(bundle, output=None, timeout=None, *, engine=None):
         geometry = json.loads((bundle / 'run/geometry.json').read_text())
         env = environment()
         env['TZ'] = ':' + str(bundle / 'runtime/timezone') if record['timezone'] == 'frozen-file' else record['timezone']
-        env.update(BORG_RECORD_DIR=str(output_run), BORG_REPLAY_DIR=str(bundle / 'run'), BORG_REPLAY_SYS=record['frontend'],
+        native_input = native_replay_input(bundle / 'run', temporary / 'native-input')
+        env.update(BORG_RECORD_DIR=str(output_run), BORG_REPLAY_DIR=str(native_input), BORG_REPLAY_SYS=record['frontend'],
                    BORG_REPLAY_WIDTH=str(geometry['width']), BORG_REPLAY_HEIGHT=str(geometry['height']), BORG_REPLAY_KEY_SIZE=str(geometry['key_size']),
                    BORG_REPLAY_SOFT_CURSOR=str(geometry['soft_cursor']), BORG_REPLAY_COMPLEX_INPUT=str(geometry['complex_input']))
         human_environment(record, env, output_run)

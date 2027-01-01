@@ -47,6 +47,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libx11-dev
+      - name: Test the pinned recorder
+        run: cargo test --locked --manifest-path vendor/angband-recorder/Cargo.toml --target-dir "$RUNNER_TEMP/recorder-unit"
       - run: cmake -S angband -B build/recorder -DBORG_IMPL=rust -DSUPPORT_BORG_RECORDING=ON -DSUPPORT_BORG_HARNESS=ON -DSUPPORT_TEST_FRONTEND=ON -DBUILD_DOC=OFF
       - run: cmake --build build/recorder -j4
       - run: python3 harness/check-recorder.py --binary build/recorder/game/angband --output "$RUNNER_TEMP/recorder-check"

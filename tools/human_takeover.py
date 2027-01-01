@@ -79,6 +79,13 @@ def patch(source):
 
 
 def qualified_engine(bundle, record, timeout):
+    # Takeover rebuilds and instruments the game, which changes its executable
+    # identity. Schema v2 requires the original executable for replay.
+    for native in (bundle / 'run/recording.json', bundle / 'run/native/recording.json'):
+        if (native.is_file()
+                and json.loads(native.read_text()).get('schema') == 'angband-recorder-streams@2'):
+            raise ValueError('Schema-v2 recordings can replay with their original executable. '
+                             'Takeover through a rebuilt executable requires a schema-v1 recording.')
     pin = workflow.source_commit((record.get('collection_context') or {}).get('committed_source') or record['build_id'].get('git_rev'))
     if workflow.source_inputs(pin) != record['build_id']['source_sha256']:
         raise ValueError('Historical source does not match the recorded build; takeover cannot use newer gameplay')
