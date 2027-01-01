@@ -99,8 +99,9 @@ def start(binary, profile, character, arguments, *, lock_fd=9, data_source=None,
     output.mkdir()
     session_archive = output / 'archive'
     shutil.copytree(initial / 'archive', session_archive)
+    frontend = 'x11'
     record = {'schema': SCHEMA, 'status': 'recording', 'character': character,
-              'arguments': arguments, 'frontend': 'x11',
+              'arguments': arguments, 'frontend': frontend,
               'verification_model': 'rerun frozen Rust executable with original terminal polls/events, clock, RNG initialization PID, and file-read bytes; compare actions, frames, world fingerprints and final native save',
               'scope': 'engine observations; fresh Borg memory on load; no whole-private-Borg-state claim',
               'build_id': {'git_rev': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
@@ -119,8 +120,9 @@ def start(binary, profile, character, arguments, *, lock_fd=9, data_source=None,
     env = environment()
     env.update({k: v for k, v in os.environ.items() if k.startswith('ANGBAND_X11_')})
     env['BORG_RECORD_DIR'] = str(output)
-    # Schema v2 restores the captured frontend environment before replay.
-    env['BORG_REPLAY_SYS'] = record['frontend']
+    # Capture the frontend now. Schema v2 clears caller-supplied values of
+    # sealed variables and restores this value before replay startup.
+    env['BORG_REPLAY_SYS'] = frontend
     human_environment(record, env, output)
     env['TZ'] = ':' + str(bundle / 'runtime/timezone') if zone == 'frozen-file' else zone
     if env['TZ'] is None:
@@ -129,7 +131,8 @@ def start(binary, profile, character, arguments, *, lock_fd=9, data_source=None,
     print('Replay:', ROOT / 'replay-borg.py', bundle, flush=True)
     started = time.monotonic()
     with (output / 'engine.log').open('w') as log:
-        child = subprocess.Popen(command(frozen / 'angband', frozen / 'lib', profile, character, arguments, archive=session_archive),
+        child = subprocess.Popen(command(frozen / 'angband', frozen / 'lib', profile, character,
+                                         arguments, frontend=frontend, archive=session_archive),
                                  cwd=frozen, env=env, stdout=log, stderr=subprocess.STDOUT, pass_fds=(lock_fd,))
         try:
             if on_start is not None:

@@ -2,8 +2,10 @@
 
 `borg-rs` vendors angband-recorder v0.3.1 at
 `88c9324b9958b7b08fad161841fb1a7fc0c2a3f4`. `recorder-pin.json` seals every
-vendored file. Cargo and recorder-enabled CMake verify the pin. The recorder
-links through the existing Rust static library.
+vendored file. Cargo and recorder-enabled CMake run the independent
+[pin checker](../borg-rs/check-recorder-pin.py), which rejects missing,
+changed, and extra vendor files as well as symlinked entries in the checked
+tree. The recorder links through the existing Rust static library.
 
 Configure with `-DSUPPORT_BORG_RECORDING=ON`. The consumer starts recording
 before engine startup and attaches the terminal after frontend initialization.
@@ -17,11 +19,16 @@ the final frame and native save, forked checkpoints, and save-menu replay with
 the live save directory empty. See the [schema v2 specification](../vendor/angband-recorder/spec/streams-v2.md)
 for the native recording format.
 
-Schema v1 and v2 recordings require their matching runtimes. Historical v1
-recordings retain their original executable and pinned reader (v0.1.0 at
-`c4986b26b9fd1c14852df4f1b7393d9030cf812a`). Consumer tools continue to own the
-frozen build, named profiles, death workflow, and replay checks. Native
-recordings can still be checked with the pinned reader.
+Replay a historical schema-v1 recording with its original executable. To
+inspect its streams, build the reader from
+[angband-recorder v0.1.0](https://github.com/diegoami/angband-recorder/tree/c4986b26b9fd1c14852df4f1b7393d9030cf812a)
+in a separate checkout. Use the vendored v0.3.1 reader to inspect schema-v2
+streams. Consumer tools keep the frozen build, named profiles, death workflow,
+and replay checks.
+
+The tools suite skips GUI cases that require a fixture unless
+`BORG_GUI_TEST_RECORDING` points to a completed GUI capture produced by
+`harness/regress/gui-replay/run.py`.
 
 The v2 host and integration checks build on [#91](https://github.com/diegoami/borg-rs/pull/91).
 
