@@ -53,5 +53,36 @@ The output directory keeps the build logs, saves, and raw evidence for
 each repeat. The paired run covers the upstream-compatible engine.
 OBorg's existing Track O checks cover its patched-donor lanes.
 
+## Milestone 1 – Pending Recall
+
+The `pborg-policy` Cargo feature stages PBorg's pending-Recall protection.
+While Recall counts down, poison or a cut prevents the long rest. A fleeing
+character that cannot rest gets the donor's healing retry through OBorg's
+existing healing routine. The safe-rest
+duration is already 500 turns in OBorg and in the frozen PBorg profile for
+every class. PBorg's configurable recent-monster hold resolves to zero.
+This slice leaves stair selection, starting Recall, and the engine's
+countdown unchanged.
+
+The shared-engine comparison can exercise this feature on a committed
+OBorg revision:
+
+```sh
+flock /tmp/angband-validation.lock python3 harness/pborg-port/baseline.py \
+    /path/to/Parametrized-Borg /path/to/new/output --oborg-candidate REVISION
+```
+
+The candidate uses `vanilla-angband,pborg-policy`. The two existing donor
+profiles continue to run their regular parity checks. The focused
+pending-Recall tests also run with the candidate feature enabled, covering
+healthy, poisoned, and bleeding characters, with and without a flee goal,
+plus a poisoned character who quaffs a potion during the wait.
+
+[recall-pilot.json](recall-pilot.json) records the verified candidate at
+`87990b4`. Across all nine classes, both policies reproduced on repeat and
+their key, message, and state logs matched their own original baseline.
+The targeted tests distinguish the new behavior from the unmodified
+vanilla policy.
+
 [oborg]: https://github.com/diegoami/OBorg/commit/b3744b3f47b92f41c562eea545577b9699932743
 [pborg]: https://github.com/diegoami/Parametrized-Borg/commit/aae9cd17dce26bfef687fec32966c564a2109bb1

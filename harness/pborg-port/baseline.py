@@ -101,7 +101,7 @@ def freeze(pborg, out):
     return metadata, {name: row["human_receipt"] for name, row in registry["classes"].items()}
 
 
-def build(pborg, oborg, out, jobs):
+def build(pborg, oborg, out, jobs, features):
     # Expose the regular OBorg command body after the PBorg frontend has
     # already read the menu key. No action-selection code is changed.
     src = oborg / "borg-rs/src"
@@ -124,8 +124,9 @@ extern "C" fn do_cmd_borg() {
     lib.write_text(lib.read_text() + "\npub use engine::run_comparison_command;\n")
 
     dependency = 'borg-core = { path = "../borg-core" }'
-    replace(pborg / "borg-reborn-rs/Cargo.toml", dependency, dependency + '''
-oborg = { package = "borg-rs", path = "../../oborg-source/borg-rs", features = ["vanilla-angband"] }''')
+    replace(pborg / "borg-reborn-rs/Cargo.toml", dependency, dependency + '\n'
+            'oborg = { package = "borg-rs", path = "../../oborg-source/borg-rs", '
+            f'features = {json.dumps(features)} }}')
     entry = 'extern "C" fn do_cmd_pborg(cmd: u8) {'
     replace(pborg / "borg-reborn-rs/src/engine.rs", entry, entry + '''
     if std::env::var_os("OBORG_PAIRED_BASELINE").is_some() {
@@ -252,10 +253,20 @@ def main():
     parser.add_argument("pborg", type=Path, help="clone containing the pinned Parametrized-Borg commit")
     parser.add_argument("output", type=Path, help="new directory for build and replay evidence")
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--oborg-candidate",
+                        help="local commit to compare with the staged PBorg policy enabled")
     parser.add_argument("--write-settings", action="store_true", help="replace the committed snapshot after verification")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
+    if args.oborg_candidate and args.write_settings:
+        parser.error("--write-settings is only for the pinned baseline")
+    oborg_pin = OBORG_PIN
+    features = ["vanilla-angband"]
+    if args.oborg_candidate:
+        oborg_pin = git(OBORG, "rev-parse", "--verify", "--end-of-options",
+                        f"{args.oborg_candidate}^{{commit}}")
+        features.append("pborg-policy")
     out = args.output.resolve()
     out.mkdir(parents=True)
     pborg, oborg = out / "pborg-source", out / "oborg-source"
@@ -264,7 +275,7 @@ def main():
         "engine", "vendor/angband-recorder", "recorder-pin.json", "harness/pborg.yaml",
         "harness/pborg-legacy-defaults.yaml", "harness/scary_monsters.txt",
     ])
-    export_tree(OBORG, OBORG_PIN, oborg, [
+    export_tree(OBORG, oborg_pin, oborg, [
         "Cargo.toml", "Cargo.lock", "borg-rs", "vendor/angband-recorder",
         "recorder-pin.json", "harness/borg.txt",
     ])
@@ -276,19 +287,22 @@ def main():
     settings = HERE / "frozen-settings.json"
     if not args.write_settings and settings.read_bytes() != (out / settings.name).read_bytes():
         raise ValueError("resolved settings differ from the committed snapshot")
-    binary = build(pborg, oborg, out, args.jobs)
+    binary = build(pborg, oborg, out, args.jobs, features)
     classes = sorted(frozen["classes"].items(), key=lambda item: item[1]["class_index"])
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results = dict(zip((name for name, _ in classes), pool.map(
             lambda item: paired_class(*item, (pborg, oborg), binary, out, receipts), classes),
             strict=True))
-    write_json(out / "baseline.json", {
-        "oborg_commit": OBORG_PIN, "pborg_commit": PBORG_PIN, "angband_commit": ANGBAND_PIN,
+    report = {
+        "oborg_commit": oborg_pin, "pborg_commit": PBORG_PIN, "angband_commit": ANGBAND_PIN,
         "angband_tree": upstream["tree"], "executable_sha256": sha(binary),
         "settings_sha256": sha(out / settings.name),
         "seed": SEED, "race_index": RACE, "turn_limit": TURNS,
         "classes": results,
-    })
+    }
+    if args.oborg_candidate:
+        report["oborg_features"] = features
+    write_json(out / "baseline.json", report)
     if args.write_settings:
         shutil.copyfile(out / settings.name, settings)
     print(out / "baseline.json")

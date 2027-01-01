@@ -26,6 +26,8 @@ jobs:
         run: cargo test --locked --release --features vanilla-angband
       - name: Compare upstream C with Borg-rs
         run: harness/vanilla/check.sh "$RUNNER_TEMP/vanilla-parity"
+      - name: Test the staged PBorg policy
+        run: cargo test --locked --release --features vanilla-angband,pborg-policy
       - name: Retain vanilla parity evidence
         if: always()
         uses: actions/upload-artifact@v4
