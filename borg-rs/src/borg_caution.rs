@@ -387,15 +387,16 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
     }
 
     // If I am waiting for recall, & safe, and not taking damage, stay put.
-    // (Patched carry 0151, official Angband `f514618`: poison and cuts
-    // cost hit points every turn, so the stock rest is not taken.)
-    let afflicted = !cfg!(feature = "vanilla-angband")
+    // Patched carry 0151 and PBorg both refuse a long rest while poison
+    // or cuts are dealing damage. PBorg also retries healing while fleeing.
+    let guard_recall_rest = cfg!(feature = "pborg-policy") || !cfg!(feature = "vanilla-angband");
+    let afflicted = guard_recall_rest
         && (st.borg.tr(BI_ISPOISONED) != 0 || st.borg.tr(BI_ISCUT) != 0);
     if st.borg.goal.recalling != 0
+        && !afflicted
         && crate::borg_flow_misc::borg_check_rest(st, st.borg.c)
         && st.borg.tr(BI_CDEPTH) != 0
         && st.borg.tr(BI_ISHUNGRY) == 0
-        && !afflicted
     {
         // rest here until lift off
         borg_note(&st.log, "# Resting for Recall.");
@@ -409,7 +410,7 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
 
     // Waiting for recall but not resting: the heal is skipped when fleeing
     // (0151, official `f514618`)
-    if !cfg!(feature = "vanilla-angband")
+    if guard_recall_rest
         && st.borg.goal.fleeing
         && st.borg.goal.recalling != 0
         && borg_heal(st, pos_danger, rng)
@@ -1665,8 +1666,8 @@ mod engine_free_tests {
         // The four affliction cases: poisoned or cut, calm or fleeing, no
         // cure in the pack. The stock Borg rests until it dies; the carry
         // does not rest.
-        // (The vanilla build is the stock Borg, which does rest.)
-        let stock = cfg!(feature = "vanilla-angband");
+        // The unmodified vanilla build still follows the upstream donor.
+        let stock = cfg!(feature = "vanilla-angband") && !cfg!(feature = "pborg-policy");
         for t in [TMD_POISONED as usize, TMD_CUT as usize] {
             for fleeing in [false, true] {
                 assert_eq!(recall_wait(Some(t), fleeing, &[], &[]) == rest, stock, "timed {t} fleeing {fleeing}");
