@@ -1019,7 +1019,7 @@ ang_file *file_open(const char *fname, file_mode mode, file_type ftype)
 		case MODE_READ:
 			f->fh = fopen(
 #ifdef BORG_RECORDING
-                record_read_path(buf),
+                ftype == FTYPE_DISPLAY ? buf : record_read_path(buf),
 #else
                 buf,
 #endif

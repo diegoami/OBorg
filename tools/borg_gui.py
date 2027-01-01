@@ -251,7 +251,7 @@ def native_replay_input(source, staging):
     if (not metadata.is_file()
             or json.loads(metadata.read_text()).get('schema') != 'angband-recorder-streams@2'):
         return source
-    sidecars = {'human-ready.json', 'human-approved', 'combat.jsonl'}
+    sidecars = {'human-ready.json', 'human-approved'}
     if not any((source / name).exists() for name in sidecars):
         return source
     shutil.copytree(source, staging, symlinks=True,

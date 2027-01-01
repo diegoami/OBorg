@@ -2343,7 +2343,7 @@ static errr term_data_init(term_data *td, int i)
 	font = get_default_font(i);
 
 	/* Open the file */
-	fff = file_open(settings, MODE_READ, FTYPE_TEXT);
+	fff = file_open(settings, MODE_READ, FTYPE_DISPLAY);
 
 	/* File exists */
 	if (fff) {
@@ -2739,7 +2739,7 @@ errr init_x11(int argc, char **argv)
 						 "x11-settings.prf");
 
 		/* Open the file */
-		fff = file_open(settings, MODE_READ, FTYPE_TEXT);
+		fff = file_open(settings, MODE_READ, FTYPE_DISPLAY);
 
 		/* File exists */
 		if (fff) {

@@ -79,6 +79,13 @@ def patch(source):
 
 
 def qualified_engine(bundle, record, timeout):
+    # Takeover rebuilds and instruments the game, which changes its executable
+    # identity. Schema v2 requires the original executable for replay.
+    for native in (bundle / 'run/recording.json', bundle / 'run/native/recording.json'):
+        if (native.is_file()
+                and json.loads(native.read_text()).get('schema') == 'angband-recorder-streams@2'):
+            raise ValueError('Schema-v2 recordings can replay with their original executable. '
+                             'Takeover through a rebuilt executable requires a schema-v1 recording.')
     pin = workflow.source_commit((record.get('collection_context') or {}).get('committed_source') or record['build_id'].get('git_rev'))
     if workflow.source_inputs(pin) != record['build_id']['source_sha256']:
         raise ValueError('Historical source does not match the recorded build; takeover cannot use newer gameplay')
@@ -496,8 +503,7 @@ def _prepare_gui(bundle, turn, output=None, timeout=600):
         geometry = json.loads((bundle / 'run/geometry.json').read_text())
         env = gui.environment()
         env['TZ'] = ':' + str(bundle / 'runtime/timezone') if record['timezone'] == 'frozen-file' else record['timezone']
-        native_input = gui.native_replay_input(bundle / 'run', output / 'native-input')
-        env.update(BORG_RECORD_DIR=str(run), BORG_REPLAY_DIR=str(native_input), BORG_REPLAY_SYS=record['frontend'],
+        env.update(BORG_RECORD_DIR=str(run), BORG_REPLAY_DIR=str(bundle / 'run'), BORG_REPLAY_SYS=record['frontend'],
             BORG_REPLAY_WIDTH=str(geometry['width']), BORG_REPLAY_HEIGHT=str(geometry['height']),
             BORG_REPLAY_KEY_SIZE=str(geometry['key_size']), BORG_REPLAY_SOFT_CURSOR=str(geometry['soft_cursor']),
             BORG_REPLAY_COMPLEX_INPUT=str(geometry['complex_input']), BORG_TAKEOVER_GUI='1',

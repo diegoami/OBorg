@@ -24,3 +24,8 @@ frozen build, named profiles, death workflow, and replay checks. Native
 recordings can still be checked with the pinned reader.
 
 The v2 host and integration checks build on [#91](https://github.com/diegoami/borg-rs/pull/91).
+
+Schema v2 binds a recording to its executable. The existing human-takeover
+workflow rebuilds an instrumented executable and remains available for
+schema-v1 recordings. Schema-v2 recordings can replay in their original
+executable.

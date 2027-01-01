@@ -26,9 +26,10 @@ class NativeReplayInputTests(unittest.TestCase):
 
             metadata.write_text(json.dumps({'schema': 'angband-recorder-streams@2'}))
             (source / 'unknown.json').write_text('{}')
+            (source / 'combat.jsonl').write_text('')
             self.assertEqual(gui.native_replay_input(source, staging), staging)
             self.assertEqual({path.name for path in staging.iterdir()},
-                             {'recording.json', 'unknown.json'})
+                             {'recording.json', 'unknown.json', 'combat.jsonl'})
             self.assertTrue(sidecar.exists())
 
 

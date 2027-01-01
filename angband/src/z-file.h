@@ -126,7 +126,8 @@ typedef enum
 	FTYPE_TEXT = 1,
 	FTYPE_SAVE,
 	FTYPE_RAW,
-	FTYPE_HTML
+	FTYPE_HTML,
+	FTYPE_DISPLAY /* Window preferences; replay uses the recorded terminal geometry. */
 } file_type;
 
 
