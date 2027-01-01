@@ -1449,6 +1449,90 @@ mod engine_free_tests {
         assert_stair_recall_case(FEAT_LESS as u8, 1000, &[Command::RestTurns(500)], records, false);
     }
 
+    fn remember_up_stair(
+        st: &mut crate::state::BorgState,
+        distance: i32,
+    ) -> crate::headers::z_type_h::loc {
+        let stair = crate::headers::z_type_h::loc {
+            x: st.borg.c.x + distance,
+            y: st.borg.c.y,
+        };
+        st.stairs.less.num = 1;
+        st.stairs.less.x[0] = stair.x;
+        st.stairs.less.y[0] = stair.y;
+        st.cave.grid_mut(stair).feat = super::FEAT_LESS as u8;
+        stair
+    }
+
+    #[test]
+    fn caution_flows_to_reachable_up_stair_before_starting_recall() {
+        use crate::borg_execute::{apply_records, Record};
+        use crate::borg_types::Dir;
+
+        let mut st = fleeing_with_recall_scroll(0);
+        let stair = remember_up_stair(&mut st, 1);
+        let mut rng = crate::rng::QuickRng { value: 7 };
+        st.borg.time.now = 2000;
+
+        assert!(super::borg_caution(&mut st, &mut rng));
+        assert_eq!(st.cmds.recorded(), [Command::Move(Dir(6))]);
+        assert_eq!(st.flow.data_flow[stair.y as usize][stair.x as usize], 0);
+        assert_eq!(st.flow.data_flow[st.borg.c.y as usize][st.borg.c.x as usize], 1);
+        assert_eq!(st.borg.goal.type_0, super::GOAL_FLEE as i16);
+        assert_eq!(st.borg.goal.g, stair);
+        let flee_less = if cfg!(feature = "vanilla-angband") { 0 } else { 2000 };
+        assert_eq!(st.borg.time.flee_less, flee_less);
+        assert!(!st.borg.status.desperate);
+        assert_eq!(
+            st.cmds.records(),
+            [Record::StairLess(true), Record::StairMore(true), Record::InShop(false)],
+        );
+        assert!(!st.borg.stair_less);
+        apply_records(&mut st);
+        assert!(st.borg.stair_less && st.borg.stair_more);
+        assert_eq!(st.borg.goal.recalling, 0);
+    }
+
+    #[test]
+    fn caution_starts_recall_when_known_up_stair_is_unreachable() {
+        use crate::borg_execute::{apply_records, Record};
+        use crate::borg_goal::GoalChange;
+        use crate::borg_types::Slot;
+        use crate::headers::{list_terrain_h::FEAT_PERM, z_type_h::loc};
+
+        let mut st = fleeing_with_recall_scroll(0);
+        let stair = remember_up_stair(&mut st, 2);
+        // Keep the known stair close enough to try, but isolate its tile.
+        for y in stair.y - 1..=stair.y + 1 {
+            for x in stair.x - 1..=stair.x + 1 {
+                if (loc { x, y }) == stair {
+                    continue;
+                }
+                st.cave.grid_mut(loc { x, y }).feat = FEAT_PERM as u8;
+            }
+        }
+        let costs_before = st.flow.data_flow.clone();
+        let kind_before = st.borg.goal.type_0;
+        let target_before = st.borg.goal.g;
+        let mut rng = crate::rng::QuickRng { value: 7 };
+        st.borg.time.now = 2000;
+
+        assert!(super::borg_caution(&mut st, &mut rng));
+        assert_eq!(st.cmds.recorded(), [Command::Escape, Command::Escape, Command::Read(Slot(1)), Command::Escape]);
+        assert_eq!(st.flow.data_flow, costs_before);
+        assert_eq!((st.borg.goal.type_0, st.borg.goal.g), (kind_before, target_before));
+        assert_eq!(st.borg.time.flee_less, 0);
+        assert!(!st.borg.status.desperate);
+        assert_eq!(
+            st.cmds.records(),
+            [Record::StairLess(true), Record::StairMore(true), Record::Goal(GoalChange::ClearShop)],
+        );
+        assert!(!st.borg.stair_less);
+        apply_records(&mut st);
+        assert!(st.borg.stair_less && st.borg.stair_more);
+        assert_eq!(st.borg.goal.recalling, 0);
+    }
+
     #[test]
     fn caution_preserves_dive_intent_during_recall() {
         use crate::borg_execute::Record;
