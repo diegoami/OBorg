@@ -1467,19 +1467,32 @@ mod engine_free_tests {
     #[test]
     fn caution_flows_to_reachable_up_stair_before_starting_recall() {
         use crate::borg_execute::{apply_records, Record};
-        use crate::borg_types::Dir;
+        use crate::borg_types::{Dir, RaceIdx};
+        use crate::headers::{list_terrain_h::FEAT_PERM, z_type_h::loc};
+        use crate::test_state::add_monster;
+        use crate::test_tables::CAVE_SPIDER;
 
         let mut st = fleeing_with_recall_scroll(0);
-        let stair = remember_up_stair(&mut st, 1);
+        let stair = remember_up_stair(&mut st, 2);
+        let step = loc { x: stair.x - 1, y: stair.y };
+        for y in [step.y - 1, step.y + 1] {
+            st.cave.grid_mut(loc { x: step.x, y }).feat = FEAT_PERM as u8;
+        }
+        // The monster is off the route. Desperate spread must leave its grid
+        // unreachable even though the next move and the stair remain safe.
+        let monster = loc { x: stair.x, y: stair.y + 1 };
+        add_monster(&mut st, RaceIdx(CAVE_SPIDER), monster.x, monster.y, 7, false);
         let mut rng = crate::rng::QuickRng { value: 7 };
         st.borg.time.now = 2000;
 
         assert!(super::borg_caution(&mut st, &mut rng));
         assert_eq!(st.cmds.recorded(), [Command::Move(Dir(6))]);
         assert_eq!(st.flow.data_flow[stair.y as usize][stair.x as usize], 0);
-        assert_eq!(st.flow.data_flow[st.borg.c.y as usize][st.borg.c.x as usize], 1);
+        assert_eq!(st.flow.data_flow[step.y as usize][step.x as usize], 1);
+        assert_eq!(st.flow.data_flow[st.borg.c.y as usize][st.borg.c.x as usize], 2);
+        assert_eq!(st.flow.data_flow[monster.y as usize][monster.x as usize], 255);
         assert_eq!(st.borg.goal.type_0, super::GOAL_FLEE as i16);
-        assert_eq!(st.borg.goal.g, stair);
+        assert_eq!(st.borg.goal.g, step);
         let flee_less = if cfg!(feature = "vanilla-angband") { 0 } else { 2000 };
         assert_eq!(st.borg.time.flee_less, flee_less);
         assert!(!st.borg.status.desperate);
@@ -1531,6 +1544,30 @@ mod engine_free_tests {
         apply_records(&mut st);
         assert!(st.borg.stair_less && st.borg.stair_more);
         assert_eq!(st.borg.goal.recalling, 0);
+    }
+
+    #[test]
+    fn caution_stair_scan_keeps_the_donor_distance_and_skips_occupied_stairs() {
+        use crate::borg_types::RaceIdx;
+        use crate::headers::z_type_h::loc;
+        use crate::test_state::{add_monster, warrior_in_a_room};
+        use crate::test_tables::CAVE_SPIDER;
+
+        let mut st = warrior_in_a_room();
+        let loc { x, y } = st.borg.c;
+        let distances = [4, 2, 1, 6];
+        st.stairs.less.num = distances.len() as i16;
+        for (i, distance) in distances.into_iter().enumerate() {
+            st.stairs.less.x[i] = x + distance;
+            st.stairs.less.y[i] = y;
+            st.cave.grid_mut(loc { x: x + distance, y }).feat = super::FEAT_LESS as u8;
+        }
+        for distance in [1, 6] {
+            add_monster(&mut st, RaceIdx(CAVE_SPIDER), x + distance, y, 7, false);
+        }
+
+        let expected = if cfg!(feature = "vanilla-angband") { 4 } else { 2 };
+        assert_eq!(super::nearest_free_stair(&st.borg, &st.cave, &st.stairs, true), expected);
     }
 
     #[test]

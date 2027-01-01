@@ -205,6 +205,19 @@ records its own no-rest duration and uses the turn before movement.
 descent request with haste ready on a floor tile and an up stair. Both cases
 leave the command queue and no-rest timer empty and preserve the request.
 
+[#669](https://github.com/diegoami/borg-rs/pull/669) and
+[#671](https://github.com/diegoami/borg-rs/pull/671) cover the stairs and Word
+of Recall decision boundary ([#667](https://github.com/diegoami/borg-rs/issues/667)).
+Caution rests first when Recall is pending and safe, ascends on a usable stair
+underfoot, and reads Recall on the floor when no stair can be used. From the
+floor, a reachable stair wins over fresh Recall. The flow commits its costs
+and flee goal immediately, aims at the next step, and excludes occupied grids
+while desperate. An unreachable stair leaves the committed map alone and
+falls back to Recall. The executor applies stair requests at the check
+boundary, and the engine owns the countdown. The fixtures also preserve the
+patched ascent timestamp and the patched-nearest versus vanilla-farthest scan
+of unoccupied stairs.
+
 The Track O gate uses the following frozen references for the power margin.
 Each C reference uses `p + 50 < borg.power` to skip the stack. Each Rust
 reference preserves the strict comparison with `wrapping_add(50)`.
