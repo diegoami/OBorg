@@ -53,7 +53,15 @@ The output directory keeps the build logs, saves, and raw evidence for
 each repeat. The paired run covers the upstream-compatible engine.
 OBorg's existing Track O checks cover its patched-donor lanes.
 
-## Milestone 1 – Pending Recall
+## Caution and escape release batch
+
+[The first port milestone](https://github.com/diegoami/OBorg/milestone/1)
+tracks eight donor changes on `release/pborg-caution`. Each change lands
+there after its focused checks. At the end of the batch, review the
+cumulative diff and the paired runs before promoting the release branch
+to `main`.
+
+### Pending Recall pilot
 
 The `pborg-policy` Cargo feature stages PBorg's pending-Recall protection.
 While Recall counts down, poison or a cut prevents the long rest. A fleeing
