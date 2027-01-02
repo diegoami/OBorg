@@ -751,13 +751,40 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
     if st.borg.goal.fleeing
         && !st.borg.goal.fleeing_to_town
         && st.borg.tr(BI_CDEPTH) >= 1
-        && borg_recall(st)
     {
-        // Note
-        borg_note(&st.log, "# Fleeing the level (recall)");
+        let reachable_stair = cfg!(feature = "pborg-policy")
+            && st.borg.goal.recalling == 0
+            && {
+                let reaches = |st: &BorgState, up| {
+                    let probe = crate::borg_flow::borg_flow_stair_probe::StairProbe {
+                        borg: &st.borg,
+                        cave: &st.cave,
+                        game: &st.game,
+                        kills: &st.kills,
+                    };
+                    let track = if up { &st.stairs.less } else { &st.stairs.more };
+                    probe.reaches(track, up, |at| borg_danger(st, at, 1, true, false), |kill| {
+                        crate::borg_danger::borg_danger_one_kill(
+                            st, st.borg.c, 1, i32::from(kill), true, false,
+                        )
+                    })
+                };
+                (!st.game.opt(OPT_birth_force_descend) && reaches(st, true))
+                    || (st.stairs.more.num > 0
+                        && st.borg.tr(BI_LIGHT) != 0
+                        && (st.borg.mon.scary
+                            || (!crate::borg_flow_stairs::rising_holds_descent(&st.borg, || pos_danger)
+                                && crate::borg_prepared::borg_prepared_c(st, st.borg.tr(BI_CDEPTH) + 1).is_none()
+                                && !borg_dive_blocked_by_food(&st.borg)
+                                && !crate::borg_trip::legacy_sale_hold(st)
+                                && st.borg.tr(BI_LIGHT) != 0))
+                        && reaches(st, false))
+            };
 
-        // Success
-        return true;
+        if !reachable_stair && borg_recall(st) {
+            borg_note(&st.log, "# Fleeing the level (recall)");
+            return true;
+        }
     }
 
     // If I am waiting for recall,and in danger, buy time with
@@ -1469,6 +1496,38 @@ mod engine_free_tests {
         st.stairs.less.y[0] = stair.y;
         st.cave.grid_mut(stair).feat = super::FEAT_LESS as u8;
         stair
+    }
+
+    #[test]
+    fn distant_up_stair_defers_fresh_recall_only_when_reachable() {
+        use crate::borg_types::Slot;
+        use crate::headers::list_terrain_h::FEAT_PERM;
+
+        for reachable in [false, true] {
+            let mut st = fleeing_with_recall_scroll(0);
+            let stair = remember_up_stair(&mut st, 4);
+            if !reachable {
+                for dy in -1..=1 {
+                    for dx in -1..=1 {
+                        if dx != 0 || dy != 0 {
+                            st.cave.grid_mut(super::loc { x: stair.x + dx, y: stair.y + dy }).feat =
+                                FEAT_PERM as u8;
+                        }
+                    }
+                }
+            }
+            let costs = st.flow.data_flow.clone();
+            let mut rng = crate::rng::QuickRng { value: 7 };
+            super::borg_caution(&mut st, &mut rng);
+
+            assert_eq!(
+                st.cmds.recorded().contains(&Command::Read(Slot(1))),
+                !reachable || !cfg!(feature = "pborg-policy"),
+                "reachable {reachable}",
+            );
+            assert_eq!(st.flow.data_flow, costs);
+            assert_eq!(st.borg.goal.recalling, 0);
+        }
     }
 
     #[test]
