@@ -5,6 +5,46 @@ use crate::borg_flow_kill::KillState;
 use crate::borg_projection::borg_distance;
 
 const PHASE_UNSEEN_ADJACENT: bool = true;
+const PHASE_LOST_DANGER_PERCENT: i32 = 100;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum PhaseVerdict {
+    Shoot,
+    Fight,
+    Phase,
+}
+
+/// Frozen PBorg lost-fight mode 0. The separately configurable paralyser
+/// override is off in this profile. A newcomer can delay a known fight.
+#[allow(dead_code)]
+pub(super) fn fight_verdict(
+    borg: &Borg,
+    kills: &KillState,
+    game: &crate::game_view::LiveGame,
+    damage_only: impl FnOnce() -> i32,
+    newcomer_waits: impl FnOnce(i32) -> bool,
+) -> PhaseVerdict {
+    let (known, unseen) = adjacent_foes(borg, kills, game.turn);
+    if !known && !unseen {
+        return PhaseVerdict::Shoot;
+    }
+    let danger = damage_only();
+    let danger = if unseen {
+        danger.max(borg.phase_damage_watch.peak())
+    } else {
+        danger
+    };
+    let hp = borg.tr(crate::borg_headers::borg_trait_h::BI_CURHP)
+        - super::pending_phase_poison(borg, game);
+    if i64::from(danger) * 100 >= i64::from(hp) * i64::from(PHASE_LOST_DANGER_PERCENT)
+        && (!known || !newcomer_waits(hp))
+    {
+        PhaseVerdict::Phase
+    } else {
+        PhaseVerdict::Fight
+    }
+}
+
 const PHASE_UNSEEN_BLOW_TURNS: i32 = 20;
 
 /// Called for unseen melee hits and misses in the late reaction pass, as in PBorg.
@@ -20,8 +60,6 @@ pub(crate) fn remember_unseen_melee(borg: &mut Borg, who: &[u8], now: i32) {
     }
 }
 
-// Staged with the observations so the fight rule can distinguish known and unseen foes.
-#[allow(dead_code)]
 pub(super) fn adjacent_foes(borg: &Borg, kills: &KillState, now: i32) -> (bool, bool) {
     let known = kills
         .kills
@@ -148,8 +186,6 @@ impl DamageWatch {
         }
     }
 
-    // The Phase Door verdict takes the maximum of this and known damage.
-    #[allow(dead_code)]
     pub(super) fn peak(&self) -> i32 {
         self.losses.iter().map(|&(_, loss)| loss).max().unwrap_or(0)
     }
@@ -251,5 +287,80 @@ mod damage_tests {
         assert_eq!(watch.peak(), 13);
         watch.observe(120, 3, 10, 50);
         assert_eq!(watch.peak(), 0);
+    }
+}
+
+#[cfg(test)]
+mod verdict_tests {
+    use super::*;
+    use crate::borg_danger::{borg_danger_as, Me};
+    use crate::borg_headers::borg_trait_h::{BI_CURHP, BI_ISPOISONED};
+    use crate::borg_types::RaceIdx;
+    use crate::headers::list_player_timed_h::TMD_POISONED;
+    use crate::test_state::{add_monster, warrior_in_a_room};
+    use crate::test_tables::{FLOATING_EYE, GRIP};
+
+    #[test]
+    fn threshold_uses_poison_adjusted_hp_and_the_frozen_paralyser_switch() {
+        for (setting, value) in [
+            ("escape_phase_lost_test", 0),
+            ("escape_phase_lost_damage_only", 1),
+            (
+                "escape_phase_lost_danger_percent",
+                PHASE_LOST_DANGER_PERCENT,
+            ),
+            ("escape_phase_lost_poison_pending", 1),
+            ("escape_paralyser_fight_lost", 0),
+        ] {
+            crate::test_state::assert_frozen_setting(setting, value);
+        }
+
+        let mut st = warrior_in_a_room();
+        let at = st.borg.c;
+        add_monster(&mut st, RaceIdx(FLOATING_EYE), at.x + 1, at.y, 11, true);
+        let decide = |st: &crate::state::BorgState| {
+            fight_verdict(
+                &st.borg,
+                &st.kills,
+                &st.game,
+                || borg_danger_as(st, &Me::of(st).for_hp_loss(), at, 1, true, true),
+                |_| false,
+            )
+        };
+        assert_eq!(decide(&st), PhaseVerdict::Fight);
+        add_monster(&mut st, RaceIdx(GRIP), at.x - 1, at.y, 25, true);
+        let damage = borg_danger_as(&st, &Me::of(&st).for_hp_loss(), at, 1, true, true);
+        assert!(damage > 0);
+        st.borg.trait_[BI_CURHP as usize] = damage + 1;
+        assert_eq!(decide(&st), PhaseVerdict::Fight);
+        st.borg.trait_[BI_CURHP as usize] = damage;
+        assert_eq!(decide(&st), PhaseVerdict::Phase);
+        st.borg.trait_[BI_CURHP as usize] = damage + 1;
+        st.borg.trait_[BI_ISPOISONED as usize] = 1;
+        st.game.timed[TMD_POISONED as usize] = 1;
+        assert_eq!(decide(&st), PhaseVerdict::Phase);
+    }
+
+    #[test]
+    fn unseen_damage_counts_only_while_the_attacker_can_be_adjacent() {
+        let mut st = warrior_in_a_room();
+        st.borg.trait_[BI_CURHP as usize] = 10;
+        st.borg.phase_damage_watch.observe(90, 2, 20, 40);
+        st.borg.phase_damage_watch.observe(100, 2, 10, 40);
+        st.game.turn = 100;
+        let verdict = |st: &crate::state::BorgState| {
+            fight_verdict(
+                &st.borg,
+                &st.kills,
+                &st.game,
+                || 0,
+                |_| panic!("no known foe"),
+            )
+        };
+        assert_eq!(verdict(&st), PhaseVerdict::Shoot);
+        remember_unseen_melee(&mut st.borg, b"Something", 100);
+        assert_eq!(verdict(&st), PhaseVerdict::Phase);
+        st.borg.c.x += 1;
+        assert_eq!(verdict(&st), PhaseVerdict::Shoot);
     }
 }
