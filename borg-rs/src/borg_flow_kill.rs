@@ -120,6 +120,8 @@ pub struct BorgKill {
     pub oy: u8,
     /// Estimated speed
     pub speed: u8,
+    /// Last observed speed with haste and without the temporary slow penalty.
+    pub forecast_speed: u8,
     /// Estimates moves
     pub moves: u8,
     /// qty of ranged attacks
@@ -159,6 +161,7 @@ impl BorgKill {
         ox: 0,
         oy: 0,
         speed: 0,
+        forecast_speed: 0,
         moves: 0,
         ranged_attack: 0,
         spell: [0; RSF_MAX as usize],

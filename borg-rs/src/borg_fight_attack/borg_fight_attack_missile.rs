@@ -65,20 +65,9 @@ pub(crate) fn borg_attack_aux_launch_score(st: &BorgState, sc: &mut FightScratch
             break;
         }
 
-        /* Skip missiles that don't match the bow */
-        if i32::from(item.tval) != tr(&st.borg, BI_AMMO_TVAL) {
+        let Some(mut d) = launcher_damage(&st.borg, &item, &bow) else {
             continue;
-        }
-
-        /* Skip worthless missiles */
-        if item.value <= 0 {
-            continue;
-        }
-
-        /* Determine average damage */
-        let mut d = i32::from(item.dd) * (i32::from(item.ds) + 1) / 2;
-        d = d + i32::from(item.to_d) + i32::from(bow.to_d);
-        d = d * tr(&st.borg, BI_AMMO_POWER) * tr(&st.borg, BI_SHOTS);
+        };
 
         let v = item.value;
 
@@ -288,9 +277,11 @@ pub(super) fn borg_attack_aux_object(st: &BorgState) -> i32 {
     b_n
 }
 
-/// The score of `borg_attack_aux_object` (Track O, O3): the donor's simulation of it,
-/// with the locals its act part reads. `None` where the donor returned 0.
-pub(super) fn borg_attack_aux_object_score(st: &BorgState, sc: &mut FightScratch) -> Option<(i32, (i32, i32, ))> {
+fn best_throw(
+    means: crate::borg_danger::Means<'_>,
+    policy: bool,
+    journey: impl Fn() -> crate::borg_town_utility::Journey,
+) -> (i32, i32) {
     // The shopping supply estimate is needed only for a throwable flask
     // while a fuel-burning lantern is worn. It is independent of the return
     // policy and reused within this evaluation.
@@ -300,7 +291,7 @@ pub(super) fn borg_attack_aux_object_score(st: &BorgState, sc: &mut FightScratch
 
     /* Scan the pack */
     for k in 0..i32::from(crate::knowledge::z_info().pack_size) {
-        let item = st.items.items[k as usize];
+        let item = means.items.items[k as usize];
 
         /* Skip empty items */
         if item.iqty == 0 {
@@ -308,7 +299,7 @@ pub(super) fn borg_attack_aux_object_score(st: &BorgState, sc: &mut FightScratch
         }
 
         /* Skip my spell/prayer book */
-        if st.game.can_browse(crate::borg_types::KindIdx(item.kind as u16)) {
+        if means.game.can_browse(crate::borg_types::KindIdx(item.kind as u16)) {
             continue;
         }
 
@@ -338,18 +329,16 @@ pub(super) fn borg_attack_aux_object_score(st: &BorgState, sc: &mut FightScratch
 
         /* Save last flasks for fuel, if needed */
         if u32::from(item.tval) == TV_FLASK {
-            let light = st.items.items[(crate::borg_item::inven_wield() + 5) as usize];
+            let light = means.items.items[(crate::borg_item::inven_wield() + 5) as usize];
             let lantern = u32::from(light.tval) == crate::headers::list_tvals_h::TV_LIGHT
-                && i32::from(light.sval) == st.item_val.sv_light_lantern
+                && i32::from(light.sval) == means.item_val.sv_light_lantern
                 && !crate::knowledge::flag_has(&light.flags, crate::headers::list_object_flags_h::OF_NO_FUEL as i32);
-            let policy = st.cfg(crate::borg_headers::borg_h::BORG_TOWN_PLAN) == 1;
             let reserve = if policy && lantern {
-                let journey = supply_journey.get_or_insert_with(||
-                    crate::borg_town_utility::Journey::of(st));
+                let journey = supply_journey.get_or_insert_with(&journey);
                 ((journey.turns - i64::from(light.timeout)).max(0) as u64)
                     .div_ceil(i64::from(item.pval).max(1) as u64) as i32
             } else { 0 };
-            if oil_reserved(policy, reserve, tr(&st.borg, BI_AFUEL), st.borg.near.unique != 0) { continue; }
+            if oil_reserved(policy, reserve, tr(means.borg, BI_AFUEL), means.borg.near.unique != 0) { continue; }
         }
 
         /* Dont throw wands or rods */
@@ -368,9 +357,47 @@ pub(super) fn borg_attack_aux_object_score(st: &BorgState, sc: &mut FightScratch
 
         /* (C also computes a throwing range here, `b_r`, which is never
          * used; it only reads `adj_str_blow`) */
-        let _ = crate::knowledge::adj_str_blow(tr(&st.borg, BI_STR_INDEX) as usize);
+        let _ = crate::knowledge::adj_str_blow(tr(means.borg, BI_STR_INDEX) as usize);
     }
 
+    (b_k, b_d)
+}
+
+fn launcher_damage(borg: &crate::borg::Borg, item: &borg_item, bow: &borg_item) -> Option<i32> {
+    if i32::from(item.tval) != tr(borg, BI_AMMO_TVAL) || item.value <= 0 {
+        return None;
+    }
+    let base = i32::from(item.dd) * (i32::from(item.ds) + 1) / 2;
+    let damage = (base + i32::from(item.to_d) + i32::from(bow.to_d))
+        * tr(borg, BI_AMMO_POWER) * tr(borg, BI_SHOTS);
+    Some(damage)
+}
+
+pub(crate) fn ranged_means(
+    means: crate::borg_danger::Means<'_>,
+    policy: bool,
+    journey: impl Fn() -> crate::borg_town_utility::Journey,
+) -> bool {
+    if cant_aim(means.borg) {
+        return false;
+    }
+    let bow = &means.items.items[(inven_wield() + 1) as usize];
+    let shoot = bow.iqty != 0
+        && (quiver_start()..quiver_end())
+            .map(|slot| &means.items.items[slot as usize])
+            .take_while(|item| item.iqty != 0)
+            .any(|item| launcher_damage(means.borg, item, bow).is_some_and(|damage| damage > 0));
+    shoot || best_throw(means, policy, journey).0 >= 0
+}
+
+/// The score of `borg_attack_aux_object` (Track O, O3): the donor's simulation of it,
+/// with the locals its act part reads. `None` where the donor returned 0.
+pub(super) fn borg_attack_aux_object_score(st: &BorgState, sc: &mut FightScratch) -> Option<(i32, (i32, i32, ))> {
+    let (b_k, b_d) = best_throw(
+        crate::borg_danger::Means::of(st),
+        st.cfg(crate::borg_headers::borg_h::BORG_TOWN_PLAN) == 1,
+        || crate::borg_town_utility::Journey::of(st),
+    );
     /* Nothing to use */
     if b_k < 0 {
         return None;

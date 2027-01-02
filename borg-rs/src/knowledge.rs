@@ -373,6 +373,9 @@ pub struct RaceBlow {
     pub dice: i32,
     /// `dice.sides`
     pub sides: i32,
+    pub base: i32,
+    pub m_bonus: i32,
+    pub hit_power: i32,
 }
 
 /// A blow with a method, as the Borg's danger reads it.

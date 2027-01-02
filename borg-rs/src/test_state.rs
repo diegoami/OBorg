@@ -237,6 +237,7 @@ pub(crate) fn level_view() -> crate::game_view::GameView {
             max_depth: 5,
             au: 200,
             word_recall: 0,
+            combat_speed: 110,
             chp: mhp as i16,
             mhp: mhp as i16,
             csp: 0,

@@ -215,12 +215,20 @@ impl StairProbe<'_> {
         let borg = self.borg;
         let avoid =
             uphill && borg.tr(BI_CLEVEL) <= 35 && borg.tr(BI_LIGHT) != 0 && !borg.status.desperate;
+        let return_only =
+            borg.goal.less && !borg.goal.leaving && !borg.goal.fleeing && !borg.status.desperate;
         let stairs: Vec<_> = (0..track.num.max(0) as usize)
             .map(|index| {
                 let (y, x) = track.at(index);
                 loc { x, y }
             })
-            .filter(|&at| self.game.in_bounds_fully(at) && self.cave.grid(at).kill == 0)
+            .filter(|&at| {
+                self.game.in_bounds_fully(at)
+                    && self.cave.grid(at).kill == 0
+                    && (uphill
+                        || return_only
+                        || !crate::borg_flow_stairs::rising_holds_descent(borg, || danger_at(at)))
+            })
             .collect();
         let hp = borg.tr(BI_CURHP).max(1);
         let mut blocks = [None; 256];

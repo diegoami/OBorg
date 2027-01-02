@@ -7,13 +7,16 @@ use super::*;
 
 /// Update a "new" monster (`borg_update_kill_new`)
 fn observed_speed(m: &crate::game_view::MonsterView) -> u8 {
-    use crate::headers::list_mon_timed_h::MON_TMD_FAST;
     if cfg!(feature = "vanilla-angband") {
         return m.mspeed;
     }
-    let haste = if m.m_timed[MON_TMD_FAST as usize] != 0 { 10 } else { 0 };
     // The highest shipped race speed is 140, so the C Borg’s u8 haste add cannot wrap.
-    (i32::from(m.mspeed) + haste - 2 * m.slow_level).clamp(0, i32::from(u8::MAX)) as u8
+    (forecast_speed(m) - 2 * m.slow_level).clamp(0, i32::from(u8::MAX)) as u8
+}
+
+fn forecast_speed(m: &crate::game_view::MonsterView) -> i32 {
+    use crate::headers::list_mon_timed_h::MON_TMD_FAST;
+    i32::from(m.mspeed) + if m.m_timed[MON_TMD_FAST as usize] != 0 { 10 } else { 0 }
 }
 
 pub(super) fn borg_update_kill_new(st: &mut BorgState, i: usize) {
@@ -24,6 +27,7 @@ pub(super) fn borg_update_kill_new(st: &mut BorgState, i: usize) {
 
     // Extract the monster speed
     kill.speed = observed_speed(&m);
+    kill.forecast_speed = forecast_speed(&m).clamp(0, 199) as u8;
 
     // Extract max hitpoints (a cheat, see the C comment: the Borg reads
     // the real hit points instead of the health bar)
@@ -67,6 +71,7 @@ pub(super) fn borg_update_kill_old(st: &mut BorgState, i: usize) {
 
     // Extract the monster speed
     kill.speed = observed_speed(&m);
+    kill.forecast_speed = forecast_speed(&m).clamp(0, 199) as u8;
 
     // Player energy per game turn
     let mut e = i32::from(crate::knowledge::extract_energy(st.borg.tr(BI_SPEED) as usize));

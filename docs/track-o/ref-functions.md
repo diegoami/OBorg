@@ -151,7 +151,7 @@ borrow, a name defined in several places or called another way).
 | borg_fight_attack/borg_fight_attack_class.rs | `borg_attack_aux_maim_foe` | `st.borg`, `st.cmds`, `st.work` | `FightScratch::end_performing`, `FightScratch::performing`, `borg_attack_aux_maim_foe_score`, `borg_spell` |  |
 | borg_fight_attack/borg_fight_attack_class.rs | `borg_attack_aux_maim_foe_score` | `st.borg`, `st.cave`, `st.items`, `st.kills`, `st.work` | `(a view: Me::of, Means::of, Kit)`, `Means::of`, `melee_score` |  |
 | borg_fight_attack/borg_fight_attack_missile.rs | `borg_attack_aux_object` | `st.cmds`, `st.items`, `st.log` | `FightScratch::end_performing`, `FightScratch::performing`, `borg_attack_aux_object_score` |  |
-| borg_fight_attack/borg_fight_attack_missile.rs | `borg_attack_aux_object_score` | `st.borg`, `st.cfg`, `st.game`, `st.item_val`, `st.items` | `Journey::of`, `borg_launch_bolt_score` |  |
+| borg_fight_attack/borg_fight_attack_missile.rs | `borg_attack_aux_object_score` | `st.borg`, `st.cfg` | `(a view: Me::of, Means::of, Kit)`, `Journey::of`, `Means::of`, `borg_launch_bolt_score` |  |
 | borg_fight_attack/borg_fight_attack_missile.rs | `borg_attack_aux_rest` | `st.cmds`, `st.kills`, `st.log` | `FightScratch::end_performing`, `FightScratch::performing`, `borg_attack_aux_rest_score` |  |
 | borg_fight_attack/borg_fight_attack_missile.rs | `borg_attack_aux_rest_score` | `st.borg`, `st.cave`, `st.game`, `st.kills`, `st.work` | `danger_here` |  |
 | borg_fight_attack/borg_fight_attack_device.rs | `borg_attack_aux_ring` | `st.cmds` | `FightScratch::end_performing`, `FightScratch::performing`, `borg_activate_ring`, `borg_attack_aux_ring_score` |  |
