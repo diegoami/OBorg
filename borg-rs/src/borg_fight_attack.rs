@@ -1360,6 +1360,10 @@ pub fn borg_attack(st: &mut BorgState, boosted_bravery: bool, rng: &mut dyn crat
     true
 }
 
+const RECALL_HORDE_COUNT: i32 = 7;
+const RECALL_HORDE_RADIUS: i32 = 3;
+const RECALL_HORDE_AREA_HITS: usize = 2;
+
 /// PBorg considers the fight too crowded for an ordinary Recall wait
 /// unless an affordable attack can damage at least two of the horde.
 pub(crate) fn recall_horde_needs_recovery(st: &mut BorgState, rng: &dyn crate::rng::Draw) -> bool {
@@ -1370,12 +1374,12 @@ pub(crate) fn recall_horde_needs_recovery(st: &mut BorgState, rng: &dyn crate::r
     };
     let mut near = 0;
     for (i, kill) in st.kills.kills.iter().enumerate().take(st.kills.nxt.max(0) as usize).skip(1) {
-        if kill.r_idx.0 != 0 && kill.awake && dist_to(&st.borg, kill.pos) <= 3 {
+        if kill.r_idx.0 != 0 && kill.awake && dist_to(&st.borg, kill.pos) <= RECALL_HORDE_RADIUS {
             probe.members[i] = true;
             near += 1;
         }
     }
-    if near < 7 {
+    if near < RECALL_HORDE_COUNT {
         return false;
     }
 
@@ -1411,22 +1415,33 @@ pub(crate) fn recall_horde_needs_recovery(st: &mut BorgState, rng: &dyn crate::r
             hits = hits.max(probe.best);
         }
         probe.best = 0;
-        if hits >= 2 {
+        if hits >= RECALL_HORDE_AREA_HITS {
             break;
         }
     }
 
     set_temp_list(st.work.get_mut(), &saved_targets);
     st.traits.attacking = saved_attacking;
-    if hits < 2 {
-        borg_note(&st.log, &format!("# Horde waiting for Recall: {near} awake monsters within 3 grids, no usable group attack."));
+    if hits < RECALL_HORDE_AREA_HITS {
+        borg_note(&st.log, &format!("# Horde waiting for Recall: {near} awake monsters within {RECALL_HORDE_RADIUS} grids, no usable group attack."));
     }
-    hits < 2
+    hits < RECALL_HORDE_AREA_HITS
 }
 
 #[cfg(test)]
 mod recall_horde_tests {
     use super::*;
+
+    #[test]
+    fn recall_horde_thresholds_match_the_frozen_profile() {
+        for (name, value) in [
+            ("caution_recall_horde_count", RECALL_HORDE_COUNT),
+            ("caution_recall_horde_radius", RECALL_HORDE_RADIUS),
+            ("caution_recall_horde_area_hits", RECALL_HORDE_AREA_HITS as i32),
+        ] {
+            crate::test_state::assert_frozen_setting(name, value);
+        }
+    }
 
     #[test]
     fn horde_counts_only_damage_on_members_from_acceptable_aims() {

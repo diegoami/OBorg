@@ -225,6 +225,11 @@ pub(super) fn can_survive(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn forecast_delay_matches_the_frozen_profile() {
+        crate::test_state::assert_frozen_setting("caution_recall_survival_delay", super::RECALL_TICKS);
+    }
+
     use super::*;
 
     #[test]

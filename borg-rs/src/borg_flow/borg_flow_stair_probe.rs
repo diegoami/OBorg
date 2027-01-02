@@ -18,6 +18,9 @@ use std::{cmp::Reverse, collections::BinaryHeap};
 
 use super::{borg_ddxy_ddd, loc, AUTO_MAX_X, AUTO_MAX_Y};
 
+const FLIGHT_THREAT_WEIGHT: u64 = 5;
+const BLOCK_DANGER_PERCENT: i64 = 50;
+
 struct StairLabel {
     grid: loc,
     cost: u64,
@@ -164,7 +167,7 @@ fn step_cost(
         return None;
     }
     // Frozen PBorg weights danger equal to current HP at five extra steps.
-    Some(100 + 500 * danger().max(0) as u64 / hp.max(1) as u64)
+    Some(100 + 100 * FLIGHT_THREAT_WEIGHT * danger().max(0) as u64 / hp.max(1) as u64)
 }
 
 fn monster_is_ahead(start: loc, monster: loc, stair: loc) -> bool {
@@ -174,6 +177,12 @@ fn monster_is_ahead(start: loc, monster: loc, stair: loc) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn flight_weights_match_the_frozen_profile() {
+        crate::test_state::assert_frozen_setting("caution_stairs_flight_threat_weight", super::FLIGHT_THREAT_WEIGHT);
+        crate::test_state::assert_frozen_setting("caution_stairs_block_danger_percent", super::BLOCK_DANGER_PERCENT);
+    }
+
     use super::*;
 
     #[test]
@@ -259,7 +268,7 @@ impl StairProbe<'_> {
                         if kill != 0
                             && self.kills.kills[usize::from(kill)].awake
                             && *blocks[usize::from(kill)].get_or_insert_with(|| {
-                                i64::from(monster_danger(kill)) * 2 >= i64::from(hp)
+                                100 * i64::from(monster_danger(kill)) >= BLOCK_DANGER_PERCENT * i64::from(hp)
                             })
                         {
                             return true;

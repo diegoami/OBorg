@@ -146,6 +146,13 @@ fn just_fled(now: crate::borg::BorgTime, when: crate::borg::BorgTime) -> bool {
     !cfg!(feature = "vanilla-angband") && when != 0 && now >= when && now.saturating_sub(when) < 5
 }
 
+const RECALL_REST_TURNS: i32 = 500;
+const RECALL_DANGER_MULTIPLIER: i32 = 2;
+const RECALL_CURE_LOSS: i32 = 100;
+const RECALL_CURE_MIN_LOSS_PERCENT: i32 = 30;
+const RECALL_HEAL_LOSS: i32 = 150;
+const RECALL_PHASE_TOLERANCE: i32 = 50;
+
 /// PBorg's frozen `caution_recall_wait_as_usual = 1` restores ordinary
 /// decisions below DL1. Town and DL1 keep the Recall-specific guards.
 pub(crate) fn recall_restricts(borg: &crate::borg::Borg) -> bool {
@@ -406,7 +413,7 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
     {
         // rest here until lift off
         borg_note(&st.log, "# Resting for Recall.");
-        borg_execute(&st.cmds, Command::RestTurns(500));
+        borg_execute(&st.cmds, Command::RestTurns(RECALL_REST_TURNS));
 
         // I'm not in a store
         st.borg.in_shop = false;
@@ -755,8 +762,7 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
         let defer_recall = cfg!(feature = "pborg-policy")
             && st.borg.goal.recalling == 0
             && (reachable_flight_stair(st)
-                || (st.borg.mon.scary
-                    && st.kills.kills.iter().take(st.kills.nxt.max(0) as usize).skip(1)
+                || (st.kills.kills.iter().take(st.kills.nxt.max(0) as usize).skip(1)
                         .any(|kill| crate::borg_fight_attack::ranged_candidate(&st.borg, &st.cave, kill))
                     && crate::borg_fight_attack::ranged_means(
                         crate::borg_danger::Means::of(st),
@@ -777,14 +783,8 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
 
     // If I am waiting for recall,and in danger, buy time with
     // phase and cure_anythings.
-    if pos_danger > i32::from(st.borg.avoidance) * 2 && st.borg.goal.recalling != 0 {
-        let restricted = recall_restricts(&st.borg);
-        let horde = cfg!(feature = "pborg-policy")
-            && !restricted
-            && crate::borg_fight_attack::recall_horde_needs_recovery(st, rng);
-        if (restricted || horde) && buy_time_for_recall(st, rng, horde) {
-            return true;
-        }
+    if recover_while_recalling(st, rng, pos_danger) {
+        return true;
     }
 
     // if I am gonna die next round, and I have no way to escape
@@ -820,15 +820,30 @@ pub(crate) fn reachable_flight_stair(st: &mut BorgState) -> bool {
         })
     };
     (!st.game.opt(OPT_birth_force_descend) && reaches(st, true))
-        || (st.stairs.more.num > 0
-            && st.borg.tr(BI_LIGHT) != 0
-            && (st.borg.mon.scary
-                || (!crate::borg_flow_stairs::rising_holds_descent(&st.borg, || borg_danger(st, st.borg.c, 1, true, false))
-                    && crate::borg_prepared::borg_prepared_c(st, st.borg.tr(BI_CDEPTH) + 1).is_none()
-                    && !borg_dive_blocked_by_food(&st.borg)
-                    && !crate::borg_trip::legacy_sale_hold(st)
-                    && st.borg.tr(BI_LIGHT) != 0))
-            && reaches(st, false))
+        || (st.stairs.more.num > 0 && down_flight_stair_allowed(st) && reaches(st, false))
+}
+
+/// The down flow uses the donor's gates in their original order.
+fn down_flight_stair_allowed(st: &mut BorgState) -> bool {
+    if st.borg.tr(BI_LIGHT) == 0 && st.borg.tr(BI_CDEPTH) != 0 {
+        return false;
+    }
+    if st.borg.mon.scary {
+        return true;
+    }
+    if recall_restricts(&st.borg) {
+        return false;
+    }
+    if st.stairs.less.num != 0
+        && (crate::borg_prepared::borg_prepared_c(st, st.borg.tr(BI_CDEPTH) + 1).is_some()
+            || borg_dive_blocked_by_food(&st.borg)
+            || crate::borg_trip::legacy_sale_hold(st))
+    {
+        return false;
+    }
+    !crate::borg_flow_stairs::rising_holds_descent(&st.borg, || {
+        borg_danger(st, st.borg.c, 1, true, false)
+    })
 }
 
 /// `borg_note(format("<prefix>%s", reason))` for a `borg_restock()` reason.
@@ -899,6 +914,18 @@ fn choose_stairs(st: &mut BorgState, pos_danger: i32) -> (bool, bool) {
     (stair_less, stair_more)
 }
 
+/// Check danger before previewing attacks, then take the Recall recovery action.
+fn recover_while_recalling(st: &mut BorgState, rng: &mut dyn crate::rng::Draw, danger: i32) -> bool {
+    if danger <= i32::from(st.borg.avoidance) * RECALL_DANGER_MULTIPLIER || st.borg.goal.recalling == 0 {
+        return false;
+    }
+    let restricted = recall_restricts(&st.borg);
+    let horde = cfg!(feature = "pborg-policy")
+        && !restricted
+        && crate::borg_fight_attack::recall_horde_needs_recovery(st, rng);
+    (restricted || horde) && buy_time_for_recall(st, rng, horde)
+}
+
 /// Buy time while waiting for recall in danger: mana, phase door, cure
 /// potions (the last block but one of `borg_caution`).
 fn buy_time_for_recall(st: &BorgState, rng: &mut dyn crate::rng::Draw, horde: bool) -> bool {
@@ -918,7 +945,7 @@ fn buy_time_for_recall(st: &BorgState, rng: &mut dyn crate::rng::Draw, horde: bo
         return true;
     }
 
-    if borg_safe_to_phase(st, 50, 1, rng)
+    if borg_safe_to_phase(st, RECALL_PHASE_TOLERANCE, 1, rng)
         && (borg_read_scroll(st, st.item_val.sv_scroll_phase_door)
             || borg_spell_fail(st, PHASE_DOOR, 30)
             || borg_spell_fail(st, PORTAL, 30)
@@ -930,18 +957,18 @@ fn buy_time_for_recall(st: &BorgState, rng: &mut dyn crate::rng::Draw, horde: bo
 
     let lost = st.borg.tr(BI_MAXHP) - st.borg.tr(BI_CURHP);
     let wounded = !cfg!(feature = "pborg-policy")
-        || i64::from(lost) * 100 >= 30 * i64::from(st.borg.tr(BI_MAXHP).max(1));
+        || i64::from(lost) * 100 >= i64::from(RECALL_CURE_MIN_LOSS_PERCENT) * i64::from(st.borg.tr(BI_MAXHP).max(1));
     let big_heal = || borg_zap_rod(st, st.item_val.sv_rod_healing)
         || borg_quaff_potion(st, st.item_val.sv_potion_healing)
         || borg_quaff_potion(st, st.item_val.sv_potion_star_healing)
         || borg_quaff_potion(st, st.item_val.sv_potion_life);
 
-    if horde && lost > 150 && big_heal() {
+    if horde && lost > RECALL_HEAL_LOSS && big_heal() {
         borg_note(&st.log, "# Buying time waiting for Recall.(4)");
         return true;
     }
 
-    if (lost < 100 || horde)
+    if (lost < RECALL_CURE_LOSS || horde)
         && wounded
         && (borg_quaff_crit(st, true, rng)
             || borg_quaff_potion(st, st.item_val.sv_potion_cure_serious)
@@ -951,7 +978,7 @@ fn buy_time_for_recall(st: &BorgState, rng: &mut dyn crate::rng::Draw, horde: bo
         return true;
     }
 
-    if lost > 150
+    if lost > RECALL_HEAL_LOSS
         && (big_heal()
             || ((!horde || wounded)
                 && (borg_quaff_crit(st, true, rng)
@@ -1550,14 +1577,16 @@ mod engine_free_tests {
     }
 
     #[test]
-    fn scary_level_keeps_a_ranged_opportunity_before_recall() {
+    fn fleeing_keeps_a_ranged_opportunity_before_recall() {
         use crate::borg_headers::borg_trait_h::{BI_AMMO_POWER, BI_AMMO_TVAL, BI_SHOTS};
         use crate::borg_types::{RaceIdx, Slot};
         use crate::headers::list_tvals_h::TV_ARROW;
 
-        for compatible_ammo in [false, true] {
+        for (scary, compatible_ammo, damage_bonus) in
+            [(false, true, 0), (true, true, 0), (false, false, 0), (false, true, -2)]
+        {
             let mut st = fleeing_with_recall_scroll(0);
-            st.borg.mon.scary = true;
+            st.borg.mon.scary = scary;
             let target = super::loc { x: st.borg.c.x + 4, y: st.borg.c.y };
             crate::test_state::add_monster(
                 &mut st, RaceIdx(crate::test_tables::CAVE_SPIDER), target.x, target.y, 7, true,
@@ -1571,6 +1600,7 @@ mod engine_free_tests {
             st.items.items[quiver].dd = 1;
             st.items.items[quiver].ds = 4;
             st.items.items[quiver].value = 1;
+            st.items.items[quiver].to_d = damage_bonus;
             st.borg.trait_[BI_AMMO_TVAL as usize] = if compatible_ammo { TV_ARROW as i32 } else { 0 };
             st.borg.trait_[BI_AMMO_POWER as usize] = 2;
             st.borg.trait_[BI_SHOTS as usize] = 1;
@@ -1579,10 +1609,46 @@ mod engine_free_tests {
             super::borg_caution(&mut st, &mut rng);
             assert_eq!(
                 st.cmds.recorded().contains(&Command::Read(Slot(1))),
-                !compatible_ammo || !cfg!(feature = "pborg-policy"),
-                "compatible ammo {compatible_ammo}, commands {:?}", st.cmds.recorded(),
+                !compatible_ammo || damage_bonus < 0 || !cfg!(feature = "pborg-policy"),
+                "scary {scary}, compatible ammo {compatible_ammo}, bonus {damage_bonus}, commands {:?}",
+                st.cmds.recorded(),
             );
         }
+    }
+
+    #[test]
+    fn down_flight_probe_uses_the_donor_gate_order() {
+        use crate::borg_headers::borg_trait_h::{BI_CDEPTH, BI_FOOD, BI_LIGHT};
+        use super::FEAT_MORE;
+
+        let mut st = fleeing_with_recall_scroll(0);
+        let c = st.borg.c;
+        st.stairs.more.num = 1;
+        st.stairs.more.x[0] = c.x;
+        st.stairs.more.y[0] = c.y;
+        st.cave.grid_mut(c).feat = FEAT_MORE as u8;
+        st.borg.trait_[BI_CDEPTH as usize] = 1;
+        st.borg.trait_[BI_LIGHT as usize] = 1;
+        st.borg.trait_[BI_FOOD as usize] = 0;
+        assert!(super::reachable_flight_stair(&mut st), "without a known up stair");
+        st.borg.goal.recalling = 1000;
+        assert!(!super::reachable_flight_stair(&mut st), "ordinary pending Recall on DL1");
+        st.borg.mon.scary = true;
+        assert!(super::reachable_flight_stair(&mut st), "scary both-stairs flow bypasses Recall");
+        st.borg.trait_[BI_LIGHT as usize] = 0;
+        assert!(!super::reachable_flight_stair(&mut st), "dungeon light comes first");
+        st.borg.trait_[BI_CDEPTH as usize] = 0;
+        assert!(super::reachable_flight_stair(&mut st), "town does not require light");
+        st.borg.mon.scary = false;
+        st.borg.goal.recalling = 0;
+        st.borg.trait_[BI_CDEPTH as usize] = 2;
+        st.borg.trait_[BI_LIGHT as usize] = 1;
+        let up = remember_up_stair(&mut st, 4);
+        st.cave.grid_mut(up).kill = 1;
+        assert!(!super::reachable_flight_stair(&mut st), "a known up stair enables food gating");
+        st.stairs.less.num = 0;
+        st.borg.goal.recalling = 1000;
+        assert_eq!(super::reachable_flight_stair(&mut st), cfg!(feature = "pborg-policy"));
     }
 
     #[test]
@@ -1837,6 +1903,64 @@ mod engine_free_tests {
         let mut rng = crate::rng::QuickRng { value: 1 };
         super::borg_caution(&mut st, &mut rng);
         st.cmds.recorded()
+    }
+
+    #[test]
+    fn pending_recall_at_dl2_uses_a_cure_for_an_unanswerable_horde() {
+        use crate::borg_headers::borg_trait_h::{BI_CDEPTH, BI_CURHP, BI_MAXHP};
+        use crate::borg_types::{RaceIdx, Slot};
+        use crate::test_state::{add_monster, carry, warrior_in_a_room};
+        use crate::test_tables::{CAVE_SPIDER, KIND_CLW, SV_POTION_CLW};
+
+        let positions = [(1, 0), (0, 1), (-1, 0), (0, -1), (2, 0), (0, 2), (-2, 0)];
+        for (recalling, count, danger) in [(0, 7, 81), (1000, 6, 81), (1000, 7, 80), (1000, 7, 81)] {
+            let mut st = warrior_in_a_room();
+            st.borg.trait_[BI_CDEPTH as usize] = 2;
+            st.borg.trait_[BI_CURHP as usize] = 40;
+            st.borg.trait_[BI_MAXHP as usize] = 100;
+            st.borg.avoidance = 40;
+            st.borg.goal.recalling = recalling;
+            st.item_val.sv_potion_cure_light = i32::from(SV_POTION_CLW);
+            carry(&mut st, 0, KIND_CLW, 1, "a Potion of Cure Light Wounds");
+            let c = st.borg.c;
+            for &(dx, dy) in &positions[..count] {
+                add_monster(&mut st, RaceIdx(CAVE_SPIDER), c.x + dx, c.y + dy, 7, true);
+            }
+            let mut rng = crate::rng::QuickRng { value: 7 };
+            let expected = recalling != 0 && danger == 81 && (count == 7 || !cfg!(feature = "pborg-policy"));
+            assert_eq!(super::recover_while_recalling(&mut st, &mut rng, danger), expected);
+            assert_eq!(st.cmds.recorded().contains(&Command::Quaff(Slot(0))), expected);
+        }
+    }
+
+    #[test]
+    fn recall_recovery_thresholds_match_the_frozen_profile() {
+        for (name, value) in [
+            ("caution_recall_rest_turns", super::RECALL_REST_TURNS),
+            ("caution_recall_danger_multiplier", super::RECALL_DANGER_MULTIPLIER),
+            ("caution_recall_cure_loss", super::RECALL_CURE_LOSS),
+            ("caution_recall_cure_min_loss_percent", super::RECALL_CURE_MIN_LOSS_PERCENT),
+            ("caution_recall_heal_loss", super::RECALL_HEAL_LOSS),
+            ("caution_recall_phase_tolerance", super::RECALL_PHASE_TOLERANCE),
+        ] {
+            crate::test_state::assert_frozen_setting(name, value);
+        }
+    }
+
+    #[test]
+    fn recall_policy_call_sites_use_the_depth_switch() {
+        // Count the policy gates. Raw Recall checks for timer lifecycle and
+        // recovery entry remain separate from this switch.
+        let token = concat!("recall_", "restricts(");
+        for (source, calls) in [
+            (include_str!("borg_caution.rs"), 4), // declaration plus three calls
+            (include_str!("borg_flow_stairs.rs"), 1),
+            (include_str!("borg_escape.rs"), 1),
+            (include_str!("borg_fight_attack.rs"), 1),
+            (include_str!("borg_think_dungeon/borg_think_dungeon_checks_then.rs"), 2),
+        ] {
+            assert_eq!(source.split("#[cfg(test)]").next().unwrap().matches(token).count(), calls);
+        }
     }
 
     #[test]

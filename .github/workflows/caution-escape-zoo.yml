@@ -1,0 +1,38 @@
+name: Caution and Escape shared-engine Zoo pilot
+on:
+  pull_request:
+    branches: [release/pborg-caution]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  shared-engine-pilot:
+    if: github.event.pull_request.head.ref == 'experiment/caution-escape-zoo' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake libssl-dev libx11-dev libxext-dev
+      - name: Get the pinned PBorg donor
+        run: git clone https://github.com/diegoami/Parametrized-Borg.git "$RUNNER_TEMP/pborg"
+      - name: Play the Zoo classes-18 starts
+        run: |
+          python3 harness/pborg-port/baseline.py "$RUNNER_TEMP/pborg" "$RUNNER_TEMP/zoo" --jobs 4 \
+            --oborg-candidate 32cd71e6f2fbbdbb989e638d36c31ef4fab2b298 --assigned-starts experiments/caution-escape/classes-18.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: caution-escape-classes-18
+          path: |
+            ${{ runner.temp }}/zoo/zoo-report.json
+            ${{ runner.temp }}/zoo/frozen-settings.json
+            ${{ runner.temp }}/zoo/*.log
+            ${{ runner.temp }}/zoo/[0-9]*/**/*.log
+            ${{ runner.temp }}/zoo/[0-9]*/**/summary.json
+            ${{ runner.temp }}/zoo/[0-9]*/**/settings-resolved.json
