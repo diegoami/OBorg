@@ -985,6 +985,8 @@ mod engine_free_tests {
                             player.depth = 0;
                             player.au = 0;
                             player.lev = 5;
+                        } else if cfg!(feature = "pborg-policy") {
+                            game.notice.as_mut().unwrap().au = 25_000;
                         }
                     });
                     match name {
@@ -997,6 +999,11 @@ mod engine_free_tests {
                             st.borg.goal.set_leaving(name == "leave_level_goal");
                         }
                         _ => unreachable!(),
+                    }
+                    if cfg!(feature = "pborg-policy") {
+                        // The pilot checks readiness even without a known up stair.
+                        st.core.cfg[BORG_USES_DYNAMIC_CALCS as usize] = 1;
+                        st.borg.trait_[crate::borg_headers::borg_trait_h::BI_FOOD as usize] = 3;
                     }
                     st.stairs.more.num = 1;
                     st.stairs.more.x[0] = stairs.x;
