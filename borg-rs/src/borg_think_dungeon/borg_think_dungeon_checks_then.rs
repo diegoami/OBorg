@@ -80,7 +80,9 @@ pub(super) fn dungeon_flee_level(st: &mut BorgState, rng: &mut dyn crate::rng::D
         }
 
         /* Try to find some stairs down */
-        if borg_flow_stair_more(st, GOAL_FLEE, false, false, StairFlowCommit::AtCheckEnd, rng) {
+        if !crate::borg_flow_stairs::rising_holds_descent(&st.borg, || {
+            crate::borg_danger::borg_danger(st, st.borg.c, 1, true, false)
+        }) && borg_flow_stair_more(st, GOAL_FLEE, false, false, StairFlowCommit::AtCheckEnd, rng) {
             return true;
         }
     }

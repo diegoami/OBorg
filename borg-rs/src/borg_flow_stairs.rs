@@ -262,9 +262,9 @@ pub(crate) fn borg_flow_stair_more(
         return false;
     }
 
-    let up = st.stairs.less.num != 0;
     let depth = st.borg.tr(BI_CDEPTH) + 1;
-    if up {
+    // Frozen PBorg enables stairs_descent_gates_without_upstair.
+    if cfg!(feature = "pborg-policy") || st.stairs.less.num != 0 {
         if !brave && (crate::borg_prepared::borg_prepared_c(st, depth).is_some()
             || borg_dive_blocked_by_food(&st.borg))
         {
@@ -291,6 +291,17 @@ pub(crate) fn borg_flow_stair_more(
         StairFlowCommit::Immediate => commit_and_step(st, &map, c"down-stairs", why, rng),
         StairFlowCommit::AtCheckEnd => borg_flow::flow_start(st, &map, b"down-stairs", why, rng),
     }
+}
+
+/// PBorg's town-return descent hold expires after 500 ticks or when
+/// immediate danger exceeds avoidance. Scary-level two-way flows have
+/// their own rules and never enter this ordinary descent check.
+pub(crate) fn rising_holds_descent(borg: &crate::borg::Borg, danger: impl FnOnce() -> i32) -> bool {
+    cfg!(feature = "pborg-policy")
+        && borg.goal.rising
+        && borg.tr(BI_CDEPTH) > 0
+        && borg.time.now.wrapping_sub(borg.time.level) < 500
+        && danger() <= i32::from(borg.avoidance)
 }
 
 /// A low food supply blocks an ordinary dive unless the level is scary.
@@ -421,6 +432,28 @@ mod tests {
         assert_eq!(t.at(0), (7, 5));
         t.free();
         assert_eq!(t, StairTrack::default());
+    }
+
+    #[test]
+    fn rising_waits_only_below_town_and_within_the_donor_budget() {
+        let mut st = crate::test_state::warrior_in_a_room();
+        st.borg.goal.set_rising(true);
+        st.borg.avoidance = 20;
+        st.borg.time.level = 1000;
+        for (depth, elapsed, danger, held) in [
+            (0, 0, 0, false),
+            (2, 499, 20, true),
+            (2, 499, 21, false),
+            (2, 500, 0, false),
+        ] {
+            st.borg.trait_[BI_CDEPTH as usize] = depth;
+            st.borg.time.now = st.borg.time.level + elapsed;
+            assert_eq!(
+                rising_holds_descent(&st.borg, || danger),
+                held && cfg!(feature = "pborg-policy"),
+                "depth {depth}, elapsed {elapsed}, danger {danger}",
+            );
+        }
     }
 
     #[test]
@@ -567,7 +600,7 @@ mod tests {
     }
 
     #[test]
-    fn down_stair_flow_skips_sales_without_both_stairs_and_counts_before_recall() {
+    fn down_stair_flow_counts_sales_when_required_before_checking_recall() {
         use crate::borg_execute::Command;
         use crate::borg_headers::borg_h::BORG_USES_DYNAMIC_CALCS;
         use crate::borg_headers::borg_trait_h::BI_ACLW;
@@ -583,7 +616,8 @@ mod tests {
 
         for (case, up, down, live_recall, remembered_recall, count_runs, moves) in [
             ("no down stair", true, false, 0, 0, false, false),
-            ("no up stair", false, true, 0, 0, false, true),
+            ("no up stair", false, true, 0, 0, cfg!(feature = "pborg-policy"), true),
+            ("no up stair and hungry", false, true, 0, 0, false, !cfg!(feature = "pborg-policy")),
             ("pending recall", true, true, 1, 0, true, cfg!(feature = "pborg-policy")),
             ("recall cleared by notice", true, true, 0, 1000, true, true),
         ] {
@@ -601,6 +635,9 @@ mod tests {
                 assert_eq!(carried_potions, 3);
                 st.borg.trait_[BI_ACLW as usize] = 1;
                 st.borg.trait_[BI_FOOD as usize] = 2;
+                if case == "no up stair and hungry" {
+                    st.borg.trait_[BI_ISHUNGRY as usize] = 1;
+                }
                 // Preserve the cached value until a trial refreshes the notice.
                 st.borg.goal.recalling = remembered_recall;
                 if up {
