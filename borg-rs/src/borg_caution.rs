@@ -146,6 +146,12 @@ fn just_fled(now: crate::borg::BorgTime, when: crate::borg::BorgTime) -> bool {
     !cfg!(feature = "vanilla-angband") && when != 0 && now >= when && now.saturating_sub(when) < 5
 }
 
+/// PBorg's frozen `caution_recall_wait_as_usual = 1` restores ordinary
+/// decisions below DL1. Town and DL1 keep the Recall-specific guards.
+pub(crate) fn recall_restricts(borg: &crate::borg::Borg) -> bool {
+    borg.goal.recalling != 0 && (!cfg!(feature = "pborg-policy") || borg.tr(BI_CDEPTH) <= 1)
+}
+
 /// Be "cautious" and attempt to prevent death or dishonor.
 ///
 /// Strategy:
@@ -534,7 +540,7 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
     }
 
     // Take stairs down
-    if (stair_more || just_fled(st.borg.time.now, st.borg.time.flee_more)) && st.borg.goal.recalling == 0 {
+    if (stair_more || just_fled(st.borg.time.now, st.borg.time.flee_more)) && !recall_restricts(&st.borg) {
         // Usable stairs
         if u32::from(st.cave.grid(st.borg.c).feat) == FEAT_MORE {
             if borg_prep_leave_level_spells(st) {
@@ -756,7 +762,7 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
 
     // If I am waiting for recall,and in danger, buy time with
     // phase and cure_anythings.
-    if st.borg.goal.recalling != 0
+    if recall_restricts(&st.borg)
         && pos_danger > i32::from(st.borg.avoidance) * 2
         && buy_time_for_recall(st, rng)
     {
@@ -1572,12 +1578,30 @@ mod engine_free_tests {
     }
 
     #[test]
-    fn caution_preserves_dive_intent_during_recall() {
+    fn pending_recall_restricts_town_and_dl1_in_all_profiles() {
+        let mut st = crate::test_state::warrior_in_a_room();
+        for depth in [0, 1, 2, 5] {
+            st.borg.trait_[super::BI_CDEPTH as usize] = depth;
+            for recalling in [0, 1000] {
+                st.borg.goal.recall_in(recalling);
+                assert_eq!(
+                    super::recall_restricts(&st.borg),
+                    recalling != 0 && (depth <= 1 || !cfg!(feature = "pborg-policy")),
+                    "depth {depth}, countdown {recalling}",
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn caution_preserves_dive_intent_at_the_recall_boundary() {
         use crate::borg_execute::Record;
         use crate::borg_headers::borg_trait_h::BI_ISHUNGRY;
 
-        for recalling in [0, 1000] {
-            let mut st = crate::test_state::warrior_in_a_room();
+        for (depth, recalling) in [(1, 0), (1, 1000), (2, 0), (2, 1000)] {
+            let mut st = crate::test_state::warrior_in_a_room_with(|game| {
+                game.notice.as_mut().unwrap().depth = depth;
+            });
             // Hunger skips recall rest. With no up stair, it permits the dive.
             st.borg.trait_[BI_ISHUNGRY as usize] = 1;
             st.borg.stair_more = true;
@@ -1586,8 +1610,13 @@ mod engine_free_tests {
             let mut rng = crate::rng::QuickRng { value: 7 };
 
             super::borg_caution(&mut st, &mut rng);
-            assert_eq!(st.cmds.recorded().contains(&Command::GoDown), recalling == 0);
+            assert_eq!(
+                st.cmds.recorded().contains(&Command::GoDown),
+                recalling == 0 || (depth == 2 && cfg!(feature = "pborg-policy")),
+                "depth {depth}, countdown {recalling}",
+            );
             assert!(!st.cmds.records().contains(&Record::StairMore(false)));
+            assert_eq!(st.borg.goal.recalling, recalling);
         }
     }
 

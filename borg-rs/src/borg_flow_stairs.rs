@@ -274,7 +274,7 @@ pub(crate) fn borg_flow_stair_more(
             return false;
         }
     }
-    if st.borg.goal.recalling != 0 {
+    if crate::borg_caution::recall_restricts(&st.borg) {
         return false;
     }
 
@@ -446,12 +446,12 @@ mod tests {
             ("sale refresh restores light", false, true),
             ("sale refresh clears light", false, false),
             ("dark", false, false),
-            ("recalling", false, false),
+            ("recalling", false, cfg!(feature = "pborg-policy")),
             ("unprepared", true, true),
             ("low food", true, true),
             ("sale hold", true, false),
             ("sale refresh clears light", true, false),
-            ("recalling", true, false),
+            ("recalling", true, cfg!(feature = "pborg-policy")),
         ] {
             let mut immediate = None;
             for mode in [StairFlowCommit::Immediate, StairFlowCommit::AtCheckEnd] {
@@ -584,7 +584,7 @@ mod tests {
         for (case, up, down, live_recall, remembered_recall, count_runs, moves) in [
             ("no down stair", true, false, 0, 0, false, false),
             ("no up stair", false, true, 0, 0, false, true),
-            ("pending recall", true, true, 1, 0, true, false),
+            ("pending recall", true, true, 1, 0, true, cfg!(feature = "pborg-policy")),
             ("recall cleared by notice", true, true, 0, 1000, true, true),
         ] {
             for mode in [StairFlowCommit::Immediate, StairFlowCommit::AtCheckEnd] {
