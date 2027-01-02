@@ -292,7 +292,7 @@ borrow, a name defined in several places or called another way).
 | borg_flow_dark.rs | `scan_region` | `st.cave` | `borg_flow_dark_interesting`, `borg_flow_far_from_stairs`, `borg_flow_far_from_stairs_dist` |  |
 | borg_flow_kill/borg_flow_kill_flow.rs | `borg_flow_kill_direct` | `st.borg`, `st.kills` | `(a view: Me::of, Means::of, Kit)`, `Means::of`, `dig_to_direct` |  |
 | borg_flow_kill/borg_flow_kill_flow.rs | `borg_flow_kill_map` | `st.borg`, `st.cave`, `st.cfg`, `st.flow`, `st.game`, `st.kills`, `st.stairs` | `borg_danger`, `borg_flow_enqueue_grid`, `borg_flow_far_from_stairs`, `borg_flow_spread` |  |
-| borg_flow_kill/borg_flow_kill_near.rs | `borg_shoot_scoot_safe` | `st.borg`, `st.cave`, `st.game`, `st.kills`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of`, `borg_danger`, `borg_danger_one_kill` |  |
+| borg_flow_kill/borg_flow_kill_near.rs | `borg_shoot_scoot_safe` | `st.borg`, `st.cave`, `st.game`, `st.items`, `st.kills`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of`, `borg_danger`, `borg_danger_one_kill` |  |
 | borg_flow_kill/borg_flow_kill_flow.rs | `dig_to_direct` | `st.flow` | `borg_flow_enqueue_grid`, `borg_flow_spread`, `flow_start`, `with_work` |  |
 | borg_flow_kill/borg_flow_kill_flow.rs | `flow_kill_at_check_end` |  | `borg_flow_kill_map`, `flow_start`, `with_work` |  |
 | borg_flow_misc.rs | `borg_check_rest` | `st.borg`, `st.cave`, `st.cmds`, `st.danger`, `st.game`, `st.kills` | `borg_danger`, `borg_danger_one_kill` |  |
