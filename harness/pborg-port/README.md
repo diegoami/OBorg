@@ -92,5 +92,21 @@ their key, message, and state logs matched their own original baseline.
 The targeted tests distinguish the new behavior from the unmodified
 vanilla policy.
 
+### Cumulative milestone evidence
+
+[caution-milestone.json](caution-milestone.json) records the eight-change
+candidate `bc6e755` on Angband `df767401`. All 36 runs reproduced on
+repeat. The starting save and pre-policy state matched the original
+baseline for every class. PBorg's key, message, and state logs were
+byte-identical to its original baseline.
+
+OBorg's keys and state changed for Necromancer and Ranger. Their first
+different keys were at game turns 9,743 and 11,788. Six other classes
+changed messages only, and Rogue's three streams matched the original.
+The same cases reached the 20,000-turn cap in both batches. OBorg's Druid
+and Mage died on the same turns in both batches. This fixed-seed replay
+shows repeatability. The focused fixtures exercise the individual policy
+boundaries.
+
 [oborg]: https://github.com/diegoami/OBorg/commit/b3744b3f47b92f41c562eea545577b9699932743
 [pborg]: https://github.com/diegoami/Parametrized-Borg/commit/aae9cd17dce26bfef687fec32966c564a2109bb1

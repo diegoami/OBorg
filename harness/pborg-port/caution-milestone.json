@@ -1,0 +1,359 @@
+{
+  "angband_commit": "df767401d73577d5164d635fe8203eb5c95d0470",
+  "angband_tree": "58afbda513d2ce3ee1128fbcba8efeb8617bef5a",
+  "classes": {
+    "blackguard": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 751,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 12198,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 31 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "1 35,4 d0/0 hp18/18 sp1/1 f8999 au148 xp0 lv1 t- o4:5000 p9ef06989369b78b5 e41446351dfc3bd2b rdbb9fa197f4a7174",
+          "pborg": "11 34,5 d0/0 hp18/18 sp0/1 f8999 au148 xp0 lv1 t- o4:5000 p9ef06989369b78b5 e41446351dfc3bd2b rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp18/18 sp1/1 f8999 au148 xp0 lv1 t- o4:5000 p9ef06989369b78b5 e41446351dfc3bd2b rdbb9fa197f4a7174"
+      ],
+      "starting_save_sha256": "af136a9e59ce5b362459c839e171d8ff68fdcc8ed9b3115aa368b0de74a4242c"
+    },
+    "druid": {
+      "arms": {
+        "oborg": {
+          "game_turns": 18380,
+          "keys": 2207,
+          "max_depth": 1,
+          "stop_reason": "death"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 11751,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 31 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "1 35,4 d0/0 hp12/12 sp2/2 f8999 au388 xp0 lv1 t- o2:5000 p4e5dbc812f8798ab e5ba0659ac95a4d70 rdbb9fa197f4a7174",
+          "pborg": "11 34,5 d0/0 hp12/12 sp2/2 f8999 au388 xp0 lv1 t- o2:5000 p4e5dbc812f8798ab e5ba0659ac95a4d70 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp12/12 sp2/2 f8999 au388 xp0 lv1 t- o2:5000 p4e5dbc812f8798ab e5ba0659ac95a4d70 rdbb9fa197f4a7174"
+      ],
+      "starting_save_sha256": "77242ff6eab3b51f8b261f091e27c4d2bf26b791dd557c3653b759ec0c192182"
+    },
+    "mage": {
+      "arms": {
+        "oborg": {
+          "game_turns": 9839,
+          "keys": 884,
+          "max_depth": 1,
+          "stop_reason": "death"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 5794,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 31 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "1 35,4 d0/0 hp10/10 sp2/2 f8999 au334 xp0 lv1 t- o3:5000 pee37e0fcc1d2627b ef229f96d20a8c3a0 rdbb9fa197f4a7174",
+          "pborg": "11 34,5 d0/0 hp10/10 sp2/2 f8999 au334 xp0 lv1 t- o3:5000 pee37e0fcc1d2627b ef229f96d20a8c3a0 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp10/10 sp2/2 f8999 au334 xp0 lv1 t- o3:5000 pee37e0fcc1d2627b ef229f96d20a8c3a0 rdbb9fa197f4a7174"
+      ],
+      "starting_save_sha256": "6309bca5f650fcc015a05bb3c7d5006fdee307e93af0c4fc6cde9ed0c7754e26"
+    },
+    "necromancer": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 2108,
+          "max_depth": 2,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 9654,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 7,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 33 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 10,
+          "oborg": "1 25,4 d0/1 hp12/12 sp2/2 f8999 au363 xp0 lv1 t- o- pa294081cf560a73b ef45f8eba99899246 rdbb9fa197f4a7174",
+          "pborg": "11 26,5 d0/1 hp12/12 sp2/2 f8999 au363 xp0 lv1 t- o- pa294081cf560a73b ef45f8eba99899246 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 25 fa45fb7c 6e293ab2 27e03010 c128eafd cda32212 32184e83 2ed8e8c5 d547db0f cd6a9ecd 19e5d302 ca280042 eabe0e75 f7a93eab 987002ee 325d971c 6bc049a5 5c5a2aac 80eb4fa2 e8aef582 9b6bf089 2767ab5b 298ea97a d4e99207 73174838 a60556c7 e22eb4a9 0eb9f10a f00d3c16 68b7f316 af34c264 3e1a0206 cf2f0bed",
+        "1 25,4 d0/0 hp12/12 sp2/2 f8999 au363 xp0 lv1 t- o- pa294081cf560a73b ef45f8eba99899246 rdbb9fa197f4a7174"
+      ],
+      "starting_save_sha256": "1e32487b73189838cb18f1ff32041f19458ff5ed19f6b1d4818846e40e39404f"
+    },
+    "paladin": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 1915,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 3042,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 31 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "1 35,4 d0/0 hp17/17 sp2/2 f8999 au304 xp0 lv1 t- o4:5000 pf2f0831650e14bf5 ecc4b1148d64be3a0 rdbb9fa197f4a7174",
+          "pborg": "11 34,5 d0/0 hp17/17 sp2/2 f8999 au304 xp0 lv1 t- o4:5000 pf2f0831650e14bf5 ecc4b1148d64be3a0 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp17/17 sp2/2 f8999 au304 xp0 lv1 t- o4:5000 pf2f0831650e14bf5 ecc4b1148d64be3a0 rdbb9fa197f4a7174"
+      ],
+      "starting_save_sha256": "ec9bc46878d5986f0086e09301206632539a4ea34cbf7b6846bcd86f73bde38e"
+    },
+    "priest": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 1423,
+          "max_depth": 2,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 6683,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 31 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "1 35,4 d0/0 hp13/13 sp2/2 f8999 au94 xp0 lv1 t- o4:5000 p259146eaac7773b5 e72a1afcf0f6030e0 rdbb9fa197f4a7174",
+          "pborg": "11 34,5 d0/0 hp13/13 sp2/2 f8999 au94 xp0 lv1 t- o4:5000 p259146eaac7773b5 e72a1afcf0f6030e0 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp13/13 sp2/2 f8999 au94 xp0 lv1 t- o4:5000 p259146eaac7773b5 e72a1afcf0f6030e0 rdbb9fa197f4a7174"
+      ],
+      "starting_save_sha256": "69062cc9d212eb82d1d00561b4603065a16fd122035a585c03beb9f51f09f22e"
+    },
+    "ranger": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 2568,
+          "max_depth": 2,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 8980,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 31 0",
+          "pborg": "1 1 32 0"
+        },
+        "messages.log": {
+          "line": 7,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "11 32,2 d0/0 hp15/15 sp0/0 f8999 au128 xp0 lv1 t- o5:5000,7:5000 p14f1fab34a2359ab e3a07bce3466c0eb2 rdbb9fa197f4a7174",
+          "pborg": "11 33,2 d0/0 hp15/15 sp0/0 f8999 au128 xp0 lv1 t- o5:5000,7:5000 p14f1fab34a2359ab e3a07bce3466c0eb2 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 2 24d401ab d4f07873 f8ef3239 53f86833 881eb90e 34841c0a 7a0d6000 4e544346 6009b09c 7e3ba33b b2e780c1 a8b1cbea 3d57cce8 6a889e49 3edef839 3b4d3241 283f6f1d b10e1667 81808b14 2f89d725 6af4e87b d3cb7860 08576cbd 4bf10af1 847c3bba 960dedb1 1cb94ba1 6ff88465 68b89430 ae0a4661 40dbfa4a 56335a69",
+        "1 33,1 d0/0 hp15/15 sp0/0 f8999 au128 xp0 lv1 t- o5:5000,7:5000 p14f1fab34a2359ab e3a07bce3466c0eb2 rdbb9fa197f4a7174"
+      ],
+      "starting_save_sha256": "045eee1cd37bcb48e80da3aadd6f82f23b4e0d97de4e564e0a1e4a6cb1aac508"
+    },
+    "rogue": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 2719,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 10331,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 3,
+          "oborg": "21 1 37 0",
+          "pborg": "21 1 32 0"
+        },
+        "messages.log": {
+          "line": 7,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 6,
+          "oborg": "31 32,5 d0/0 hp14/14 sp0/0 f8999 au204 xp0 lv1 t- o4:5000 pee37e0fcc1d2627b eb46fece410dfef25 rdbb9fa197f4a7174",
+          "pborg": "31 33,7 d0/0 hp14/14 sp0/0 f8999 au204 xp0 lv1 t- o4:5000 pee37e0fcc1d2627b eb46fece410dfef25 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp14/14 sp0/0 f8999 au204 xp0 lv1 t- o4:5000 pee37e0fcc1d2627b eb46fece410dfef25 rdbb9fa197f4a7174"
+      ],
+      "starting_save_sha256": "bd82c6b1b4c57e4441c002feba35ee5e744db3b3b7ee77250b449abe0b33775b"
+    },
+    "warrior": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 2608,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 10276,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 3,
+          "oborg": "21 1 37 0",
+          "pborg": "21 1 32 0"
+        },
+        "messages.log": {
+          "line": 7,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 6,
+          "oborg": "31 32,5 d0/0 hp20/20 sp0/0 f8999 au149 xp0 lv1 t- o4:5000 p310f28785b75457b eb46fece410dfef25 rdbb9fa197f4a7174",
+          "pborg": "31 33,7 d0/0 hp20/20 sp0/0 f8999 au149 xp0 lv1 t- o4:5000 p310f28785b75457b eb46fece410dfef25 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp20/20 sp0/0 f8999 au149 xp0 lv1 t- o4:5000 p310f28785b75457b eb46fece410dfef25 rdbb9fa197f4a7174"
+      ],
+      "starting_save_sha256": "9cb5a4c4427f973901964457fe190a845dd2e2f1318b36a0a7e92e8ecd4b9254"
+    }
+  },
+  "executable_sha256": "cc77d4dcacd464836cfaffd16323170ad817c63018c960ec151f00ecb3e83a6a",
+  "oborg_commit": "bc6e7552006fab735d7c88d27b8da478b50c66f6",
+  "oborg_features": [
+    "vanilla-angband",
+    "pborg-policy"
+  ],
+  "pborg_commit": "aae9cd17dce26bfef687fec32966c564a2109bb1",
+  "race_index": 0,
+  "seed": 42,
+  "settings_sha256": "6cce8cca5e2cc4231cd7038eeee2d4427e92d83182335f4387b1ca99b4d054a8",
+  "turn_limit": 20000
+}
