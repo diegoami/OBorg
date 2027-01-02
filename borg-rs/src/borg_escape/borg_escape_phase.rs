@@ -230,13 +230,15 @@ pub(crate) fn record_expected_heal(
     if let Some((_, base, percent)) = heal {
         let missing = (borg.tr(BI_MAXHP) - borg.tr(BI_CURHP)).max(0);
         let hp = base.max(missing * percent / 100).min(missing);
-        borg_record(
-            commands,
-            Record::PhaseExpectedHeal {
-                hp,
-                device: tval != TV_POTION,
-            },
-        );
+        if hp > 0 {
+            borg_record(
+                commands,
+                Record::PhaseExpectedHeal {
+                    hp,
+                    device: tval != TV_POTION,
+                },
+            );
+        }
     }
 }
 
