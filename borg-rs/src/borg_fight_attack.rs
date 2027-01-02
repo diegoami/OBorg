@@ -311,6 +311,18 @@ fn cant_aim(borg: &crate::borg::Borg) -> bool {
     tr(&borg, BI_ISBLIND) != 0 || tr(&borg, BI_ISCONFUSED) != 0 || tr(&borg, BI_ISIMAGE) != 0
 }
 
+pub(crate) fn ranged_candidate(
+    borg: &crate::borg::Borg,
+    cave: &crate::borg_cave::CaveState,
+    kill: &crate::borg_flow_kill::BorgKill,
+) -> bool {
+    kill.r_idx != crate::borg_types::RaceIdx(0)
+        && !is_ghost(kill.r_idx)
+        && kill.awake
+        && crate::knowledge::distance(borg.c, kill.pos) > 1
+        && cave.grid(kill.pos).info & BORG_VIEW != 0
+}
+
 /// "Paranoia": the donor's `borg_simulate && randint0(100) < pct`; the
 /// scratch's `roll_paranoia` stands for the flag (the RNG is drawn only
 /// while scoring).
@@ -1137,6 +1149,7 @@ pub fn borg_attack(st: &mut BorgState, boosted_bravery: bool, rng: &mut dyn crat
     let mut b_n = 0;
     let mut b_g: i32 = -1;
     let mut adjacent_monster = false;
+    let mut no_flight_stair = None;
 
     /* Nobody around */
     if st.kills.cnt == 0 {
@@ -1220,6 +1233,11 @@ pub fn borg_attack(st: &mut BorgState, boosted_bravery: bool, rng: &mut dyn crat
             } else if adjacent_monster {
                 /* Try to fight if there is a monster next to me */
                 borg_note(&st.log, "# Adjacent to monster on Scaryguy Level.");
+            } else if cfg!(feature = "pborg-policy")
+                && ranged_candidate(&st.borg, &st.cave, &kill)
+                && *no_flight_stair.get_or_insert_with(|| !crate::borg_caution::reachable_flight_stair(st))
+            {
+                borg_note(&st.log, "# No stairs: fighting at range on Scaryguy Level.");
             } else {
                 /* Flee from other scary guys */
                 continue;

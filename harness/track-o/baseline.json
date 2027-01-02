@@ -289,6 +289,11 @@
     ],
     "fn_mut_state": [
       {
+        "file": "borg_caution.rs",
+        "fn": "reachable_flight_stair",
+        "reason": "The staged PBorg stair probe shares the live sale trial between Caution and attack. The sale trial restores inventory and refreshes the notice before the read-only route calculation."
+      },
+      {
         "file": "borg_execute.rs",
         "fn": "apply_*",
         "reason": "the executor: queues the commands' keys into the state's key queue and writes the records of the actions (O13b)"

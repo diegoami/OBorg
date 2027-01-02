@@ -752,36 +752,19 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
         && !st.borg.goal.fleeing_to_town
         && st.borg.tr(BI_CDEPTH) >= 1
     {
-        let reachable_stair = cfg!(feature = "pborg-policy")
+        let defer_recall = cfg!(feature = "pborg-policy")
             && st.borg.goal.recalling == 0
-            && {
-                let reaches = |st: &BorgState, up| {
-                    let probe = crate::borg_flow::borg_flow_stair_probe::StairProbe {
-                        borg: &st.borg,
-                        cave: &st.cave,
-                        game: &st.game,
-                        kills: &st.kills,
-                    };
-                    let track = if up { &st.stairs.less } else { &st.stairs.more };
-                    probe.reaches(track, up, |at| borg_danger(st, at, 1, true, false), |kill| {
-                        crate::borg_danger::borg_danger_one_kill(
-                            st, st.borg.c, 1, i32::from(kill), true, false,
-                        )
-                    })
-                };
-                (!st.game.opt(OPT_birth_force_descend) && reaches(st, true))
-                    || (st.stairs.more.num > 0
-                        && st.borg.tr(BI_LIGHT) != 0
-                        && (st.borg.mon.scary
-                            || (!crate::borg_flow_stairs::rising_holds_descent(&st.borg, || pos_danger)
-                                && crate::borg_prepared::borg_prepared_c(st, st.borg.tr(BI_CDEPTH) + 1).is_none()
-                                && !borg_dive_blocked_by_food(&st.borg)
-                                && !crate::borg_trip::legacy_sale_hold(st)
-                                && st.borg.tr(BI_LIGHT) != 0))
-                        && reaches(st, false))
-            };
+            && (reachable_flight_stair(st)
+                || (st.borg.mon.scary
+                    && st.kills.kills.iter().take(st.kills.nxt.max(0) as usize).skip(1)
+                        .any(|kill| crate::borg_fight_attack::ranged_candidate(&st.borg, &st.cave, kill))
+                    && crate::borg_fight_attack::ranged_means(
+                        crate::borg_danger::Means::of(st),
+                        st.cfg(crate::borg_headers::borg_h::BORG_TOWN_PLAN) == 1,
+                        || crate::borg_town_utility::Journey::of(st),
+                    )));
 
-        if !reachable_stair && borg_recall(st) {
+        if !defer_recall && borg_recall(st) {
             borg_note(&st.log, "# Fleeing the level (recall)");
             return true;
         }
@@ -811,6 +794,33 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
 
     // Nothing
     false
+}
+
+pub(crate) fn reachable_flight_stair(st: &mut BorgState) -> bool {
+    let reaches = |st: &BorgState, up| {
+        let probe = crate::borg_flow::borg_flow_stair_probe::StairProbe {
+            borg: &st.borg,
+            cave: &st.cave,
+            game: &st.game,
+            kills: &st.kills,
+        };
+        let track = if up { &st.stairs.less } else { &st.stairs.more };
+        probe.reaches(track, up, |at| borg_danger(st, at, 1, true, false), |kill| {
+            crate::borg_danger::borg_danger_one_kill(
+                st, st.borg.c, 1, i32::from(kill), true, false,
+            )
+        })
+    };
+    (!st.game.opt(OPT_birth_force_descend) && reaches(st, true))
+        || (st.stairs.more.num > 0
+            && st.borg.tr(BI_LIGHT) != 0
+            && (st.borg.mon.scary
+                || (!crate::borg_flow_stairs::rising_holds_descent(&st.borg, || borg_danger(st, st.borg.c, 1, true, false))
+                    && crate::borg_prepared::borg_prepared_c(st, st.borg.tr(BI_CDEPTH) + 1).is_none()
+                    && !borg_dive_blocked_by_food(&st.borg)
+                    && !crate::borg_trip::legacy_sale_hold(st)
+                    && st.borg.tr(BI_LIGHT) != 0))
+            && reaches(st, false))
 }
 
 /// `borg_note(format("<prefix>%s", reason))` for a `borg_restock()` reason.
@@ -1496,6 +1506,42 @@ mod engine_free_tests {
         st.stairs.less.y[0] = stair.y;
         st.cave.grid_mut(stair).feat = super::FEAT_LESS as u8;
         stair
+    }
+
+    #[test]
+    fn scary_level_keeps_a_ranged_opportunity_before_recall() {
+        use crate::borg_headers::borg_trait_h::{BI_AMMO_POWER, BI_AMMO_TVAL, BI_SHOTS};
+        use crate::borg_types::{RaceIdx, Slot};
+        use crate::headers::list_tvals_h::TV_ARROW;
+
+        for compatible_ammo in [false, true] {
+            let mut st = fleeing_with_recall_scroll(0);
+            st.borg.mon.scary = true;
+            let target = super::loc { x: st.borg.c.x + 4, y: st.borg.c.y };
+            crate::test_state::add_monster(
+                &mut st, RaceIdx(crate::test_tables::CAVE_SPIDER), target.x, target.y, 7, true,
+            );
+            st.cave.grid_mut(target).info |= crate::borg_cave_view::BORG_VIEW;
+            let bow = (crate::borg_item::inven_wield() + 1) as usize;
+            let quiver = crate::borg_item::quiver_start() as usize;
+            st.items.items[bow].iqty = 1;
+            st.items.items[quiver].iqty = 1;
+            st.items.items[quiver].tval = TV_ARROW as u8;
+            st.items.items[quiver].dd = 1;
+            st.items.items[quiver].ds = 4;
+            st.items.items[quiver].value = 1;
+            st.borg.trait_[BI_AMMO_TVAL as usize] = if compatible_ammo { TV_ARROW as i32 } else { 0 };
+            st.borg.trait_[BI_AMMO_POWER as usize] = 2;
+            st.borg.trait_[BI_SHOTS as usize] = 1;
+
+            let mut rng = crate::rng::QuickRng { value: 7 };
+            super::borg_caution(&mut st, &mut rng);
+            assert_eq!(
+                st.cmds.recorded().contains(&Command::Read(Slot(1))),
+                !compatible_ammo || !cfg!(feature = "pborg-policy"),
+                "compatible ammo {compatible_ammo}, commands {:?}", st.cmds.recorded(),
+            );
+        }
     }
 
     #[test]

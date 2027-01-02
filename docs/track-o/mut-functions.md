@@ -9,7 +9,7 @@ A row's reasons are what its body shows; a function in a check
 or command table takes the state mutably because the table's
 signature does.
 
-433 functions (the ratchet's raw `fn_mut_state`: test modules and test-only files are left out). ^Z commands: 40, decision (decides and acts in one step): 239, engine boundary: 21, executor and key queue: 15, set-up: 56, update: 62.
+434 functions (the ratchet's raw `fn_mut_state`: test modules and test-only files are left out). ^Z commands: 40, decision (decides and acts in one step): 240, engine boundary: 21, executor and key queue: 15, set-up: 56, update: 62.
 
 ## ^Z commands
 
@@ -60,11 +60,12 @@ signature does.
 
 | file | function | writes | lends | calls |
 |---|---|---|---|---|
-| borg_caution.rs | `borg_caution` | `st.borg.escapes`, `st.borg.goal`, `st.borg.in_shop` |  | `borg_backup_swap`, `borg_defend`, `borg_escape`, `borg_flow_stair_less`, `borg_heal`, `borg_prepared_c`, `borg_restock_c`, `choose_stairs`, `desperate_for_stairs`, `legacy_sale_hold` |
+| borg_caution.rs | `borg_caution` | `st.borg.escapes`, `st.borg.goal`, `st.borg.in_shop` |  | `borg_backup_swap`, `borg_defend`, `borg_escape`, `borg_flow_stair_less`, `borg_heal`, `borg_prepared_c`, `borg_restock_c`, `choose_stairs`, `desperate_for_stairs`, `legacy_sale_hold`, `reachable_flight_stair` |
 | borg_caution/borg_caution_heal.rs | `borg_heal` |  |  | `borg_lookup_kind`, `set_cursp` |
 | borg_caution.rs | `choose_stairs` |  |  | `borg_prepared_c`, `legacy_sale_hold` |
 | borg_caution/borg_caution_retreat.rs | `desperate_flow` | `st.borg.status`, `st.borg.time` |  | `borg_flow_stair_less`, `borg_flow_stair_more` |
 | borg_caution/borg_caution_retreat.rs | `desperate_for_stairs` |  |  | `desperate_flow` |
+| borg_caution.rs | `reachable_flight_stair` |  |  | `borg_prepared_c`, `legacy_sale_hold` |
 | borg_caution.rs | `set_cursp` | `st.borg.trait_` |  |  |
 | borg_cave_light.rs | `borg_cave_light_hack` | `st.cave`, `st.light.light_n`, `st.light.light_x`, `st.light.light_y` |  |  |
 | borg_cave_light.rs | `collect_light [cfg(feature = "vanilla-angband")]` |  |  | `borg_cave_light_hack` |
@@ -78,7 +79,7 @@ signature does.
 | borg_fight_attack.rs | `FightScratch::end_scoring` | `st.borg.goal`, `st.fight_attack.successful_target`, `st.fight_attack.target_closest`, `st.work` |  |  |
 | borg_fight_attack.rs | `attack_perform` |  |  | `FightScratch::end_scoring`, `borg_attack_aux_spell_bolt_reserve` |
 | borg_fight_attack.rs | `attack_score_mut` |  |  | `borg_attack_aux_spell_bolt_reserve_score` |
-| borg_fight_attack.rs | `borg_attack` | `st.cave`, `st.traits.attacking`, `st.work` |  | `FightScratch::end_scoring`, `attack_perform`, `attack_score_mut` |
+| borg_fight_attack.rs | `borg_attack` | `st.cave`, `st.traits.attacking`, `st.work` |  | `FightScratch::end_scoring`, `attack_perform`, `attack_score_mut`, `reachable_flight_stair` |
 | borg_fight_attack/borg_fight_attack_spell.rs | `borg_attack_aux_spell_bolt_reserve` | `st.borg.trait_` |  | `borg_attack_aux_spell_bolt_reserve_score` |
 | borg_fight_attack/borg_fight_attack_spell.rs | `borg_attack_aux_spell_bolt_reserve_score` | `st.borg.trait_` |  |  |
 | borg_fight_defend/borg_fight_defend_genocide.rs | `boot_evil` |  |  | `borg_delete_kill` |
