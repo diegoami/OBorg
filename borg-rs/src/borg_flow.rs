@@ -1390,5 +1390,6 @@ mod engine_free_tests {
 
 // The parts of this module (Track O2, O14).
 mod borg_flow_step;
+pub(crate) mod borg_flow_stair_probe;
 #[allow(unused_imports)]
 pub use borg_flow_step::*;
