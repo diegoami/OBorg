@@ -277,6 +277,8 @@ pub struct PlayerNotice {
     pub max_depth: i16,
     pub au: i32,
     pub word_recall: i16,
+    /// The player's current speed including temporary haste and slow.
+    pub combat_speed: i32,
     pub chp: i16,
     pub mhp: i16,
     pub csp: i16,

@@ -101,7 +101,7 @@ def freeze(pborg, out):
     return metadata, {name: row["human_receipt"] for name, row in registry["classes"].items()}
 
 
-def build(pborg, oborg, out, jobs):
+def build(pborg, oborg, out, jobs, features):
     # Expose the regular OBorg command body after the PBorg frontend has
     # already read the menu key. No action-selection code is changed.
     src = oborg / "borg-rs/src"
@@ -124,8 +124,9 @@ extern "C" fn do_cmd_borg() {
     lib.write_text(lib.read_text() + "\npub use engine::run_comparison_command;\n")
 
     dependency = 'borg-core = { path = "../borg-core" }'
-    replace(pborg / "borg-reborn-rs/Cargo.toml", dependency, dependency + '''
-oborg = { package = "borg-rs", path = "../../oborg-source/borg-rs", features = ["vanilla-angband"] }''')
+    replace(pborg / "borg-reborn-rs/Cargo.toml", dependency, dependency + '\n'
+            'oborg = { package = "borg-rs", path = "../../oborg-source/borg-rs", '
+            f'features = {json.dumps(features)} }}')
     entry = 'extern "C" fn do_cmd_pborg(cmd: u8) {'
     replace(pborg / "borg-reborn-rs/src/engine.rs", entry, entry + '''
     if std::env::var_os("OBORG_PAIRED_BASELINE").is_some() {
@@ -202,6 +203,62 @@ def first_difference(left, right):
     return None
 
 
+STREAMS = ("keys.log", "messages.log", "state.log")
+
+
+def stream_hashes(run):
+    return {stream: sha(run / stream) for stream in STREAMS}
+
+
+def checked_repeats(primary, repeat):
+    hashes = [stream_hashes(primary), stream_hashes(repeat)]
+    if hashes[0] != hashes[1]:
+        raise ValueError(f"{primary}: repeated streams differ")
+    return hashes
+
+
+def compare_baseline(original_root, candidate_root, candidate):
+    original = json.loads((original_root / "baseline.json").read_text())
+    if original != json.loads((HERE / "baseline.json").read_text()):
+        raise ValueError("the original run must match the committed baseline report")
+    for key in ("angband_commit", "angband_tree", "pborg_commit", "settings_sha256",
+                "seed", "race_index", "turn_limit"):
+        if original[key] != candidate[key]:
+            raise ValueError(f"baseline and candidate differ in {key}")
+    if original["classes"].keys() != candidate["classes"].keys():
+        raise ValueError("baseline and candidate classes differ")
+    classes = {}
+    for name, row in candidate["classes"].items():
+        baseline = original["classes"][name]
+        for key in ("starting_save_sha256", "pre_borg_state"):
+            if baseline[key] != row[key]:
+                raise ValueError(f"{name}: baseline and candidate differ in {key}")
+        repeats = {}
+        for arm in ("pborg", "oborg"):
+            primary = original_root / name / f"{arm}-1"
+            repeat = original_root / name / f"{arm}-2"
+            repeats[arm] = checked_repeats(primary, repeat)
+            for run in (primary, repeat):
+                summary = json.loads((run / "summary.json").read_text())
+                if any(summary[k] != v for k, v in baseline["arms"][arm].items()):
+                    raise ValueError(f"{run}: summary differs from committed baseline")
+        if repeats["pborg"] != row["repeat_sha256"]["pborg"] or baseline["arms"]["pborg"] != row["arms"]["pborg"]:
+            raise ValueError(f"{name}: the PBorg control changed")
+        diffs = {}
+        for stream in STREAMS:
+            change = first_difference(original_root / name / "oborg-1" / stream,
+                                      candidate_root / name / "oborg-1" / stream)
+            if change is not None:
+                change = {"line": change["line"], "baseline": change["pborg"], "candidate": change["oborg"]}
+                if stream == "keys.log":
+                    for side in ("baseline", "candidate"):
+                        if change[side] is not None:
+                            change[f"{side}_turn"] = int(change[side].split()[0])
+            diffs[stream] = change
+        classes[name] = {"baseline_repeat_sha256": repeats, "oborg_first_difference": diffs}
+    return {"oborg_commit": original["oborg_commit"], "classes": classes}
+
+
 def paired_class(name, class_info, templates, binary, out, receipts):
     pborg, oborg = templates
     root = out / name
@@ -209,16 +266,17 @@ def paired_class(name, class_info, templates, binary, out, receipts):
     index = class_info["class_index"]
     start = play(binary, root / "birth", pborg, oborg, index)
     start_sha = sha(start)
-    streams = ("keys.log", "messages.log", "state.log")
     runs = {}
+    repeat_sha256 = {}
     for arm in ("pborg", "oborg"):
         primary, repeat = [play(binary, root / f"{arm}-{i}", pborg, oborg, index,
                                 arm=arm, start=start) for i in (1, 2)]
         summaries = [json.loads((run / "summary.json").read_text()) for run in (primary, repeat)]
         for summary in summaries:
             summary.pop("wall_seconds")
-        if summaries[0] != summaries[1] or any(sha(primary / s) != sha(repeat / s) for s in streams):
-            raise ValueError(f"{name}/{arm}: repeat differed")
+        if summaries[0] != summaries[1]:
+            raise ValueError(f"{name}/{arm}: repeat summary differed")
+        repeat_sha256[arm] = checked_repeats(primary, repeat)
         summary = summaries[0]
         if not summary["loaded"] or summary["stop_reason"] not in ("turns", "death"):
             raise ValueError(f"{name}/{arm}: unexpected start/stop: {summary['stop_reason']}")
@@ -241,7 +299,8 @@ def paired_class(name, class_info, templates, binary, out, receipts):
     return {
         "starting_save_sha256": start_sha,
         "pre_borg_state": pstart,
-        "first_difference": {stream: first_difference(p / stream, o / stream) for stream in streams},
+        "first_difference": {stream: first_difference(p / stream, o / stream) for stream in STREAMS},
+        "repeat_sha256": repeat_sha256,
         "arms": {arm: {k: summary[k] for k in ("game_turns", "keys", "max_depth", "stop_reason")}
                  for arm, (_, summary, _) in runs.items()},
     }
@@ -252,10 +311,22 @@ def main():
     parser.add_argument("pborg", type=Path, help="clone containing the pinned Parametrized-Borg commit")
     parser.add_argument("output", type=Path, help="new directory for build and replay evidence")
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--oborg-candidate",
+                        help="local commit to compare with the staged PBorg policy enabled")
+    parser.add_argument("--baseline-run", type=Path,
+                        help="raw runs for the committed shared-engine baseline")
     parser.add_argument("--write-settings", action="store_true", help="replace the committed snapshot after verification")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
+    if args.oborg_candidate and args.write_settings:
+        parser.error("--write-settings is only for the pinned baseline")
+    oborg_pin = OBORG_PIN
+    features = ["vanilla-angband"]
+    if args.oborg_candidate:
+        oborg_pin = git(OBORG, "rev-parse", "--verify", "--end-of-options",
+                        f"{args.oborg_candidate}^{{commit}}")
+        features.append("pborg-policy")
     out = args.output.resolve()
     out.mkdir(parents=True)
     pborg, oborg = out / "pborg-source", out / "oborg-source"
@@ -264,7 +335,7 @@ def main():
         "engine", "vendor/angband-recorder", "recorder-pin.json", "harness/pborg.yaml",
         "harness/pborg-legacy-defaults.yaml", "harness/scary_monsters.txt",
     ])
-    export_tree(OBORG, OBORG_PIN, oborg, [
+    export_tree(OBORG, oborg_pin, oborg, [
         "Cargo.toml", "Cargo.lock", "borg-rs", "vendor/angband-recorder",
         "recorder-pin.json", "harness/borg.txt",
     ])
@@ -276,19 +347,26 @@ def main():
     settings = HERE / "frozen-settings.json"
     if not args.write_settings and settings.read_bytes() != (out / settings.name).read_bytes():
         raise ValueError("resolved settings differ from the committed snapshot")
-    binary = build(pborg, oborg, out, args.jobs)
+    binary = build(pborg, oborg, out, args.jobs, features)
     classes = sorted(frozen["classes"].items(), key=lambda item: item[1]["class_index"])
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results = dict(zip((name for name, _ in classes), pool.map(
             lambda item: paired_class(*item, (pborg, oborg), binary, out, receipts), classes),
             strict=True))
-    write_json(out / "baseline.json", {
-        "oborg_commit": OBORG_PIN, "pborg_commit": PBORG_PIN, "angband_commit": ANGBAND_PIN,
+    report = {
+        "oborg_commit": oborg_pin, "pborg_commit": PBORG_PIN, "angband_commit": ANGBAND_PIN,
         "angband_tree": upstream["tree"], "executable_sha256": sha(binary),
         "settings_sha256": sha(out / settings.name),
         "seed": SEED, "race_index": RACE, "turn_limit": TURNS,
         "classes": results,
-    })
+    }
+    report["scored_runs"] = sum(len(repeats) for row in results.values()
+                                for repeats in row["repeat_sha256"].values())
+    if args.oborg_candidate:
+        report["oborg_features"] = features
+    if args.baseline_run:
+        report["baseline_comparison"] = compare_baseline(args.baseline_run.resolve(), out, report)
+    write_json(out / "baseline.json", report)
     if args.write_settings:
         shutil.copyfile(out / settings.name, settings)
     print(out / "baseline.json")

@@ -289,6 +289,16 @@
     ],
     "fn_mut_state": [
       {
+        "file": "borg_caution.rs",
+        "fn": "reachable_flight_stair",
+        "reason": "The staged PBorg stair probe shares the live sale trial between Caution and attack. The sale trial restores inventory and refreshes the notice before the read-only route calculation."
+      },
+      {
+        "file": "borg_fight_attack.rs",
+        "fn": "recall_horde_needs_recovery",
+        "reason": "The PBorg horde estimate runs the live attack scorer, including a mana trial. It restores the target list and attacking flag and keeps the preview's records and draws off the live stream."
+      },
+      {
         "file": "borg_execute.rs",
         "fn": "apply_*",
         "reason": "the executor: queues the commands' keys into the state's key queue and writes the records of the actions (O13b)"

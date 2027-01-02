@@ -24,7 +24,7 @@ pub(super) fn borg_attack_aux_whirlwind_attack(st: &BorgState) -> i32 {
 
 /// The score of `borg_attack_aux_whirlwind_attack` (Track O, O3): the donor's simulation of it,
 /// with the locals its act part reads. `None` where the donor returned 0.
-pub(super) fn borg_attack_aux_whirlwind_attack_score(st: &BorgState, _sc: &mut FightScratch) -> Option<(i32, (i32, ))> {
+pub(super) fn borg_attack_aux_whirlwind_attack_score(st: &BorgState, sc: &mut FightScratch) -> Option<(i32, (i32, ))> {
     let mut total_d = 0;
 
     /* Can I do it */
@@ -63,6 +63,7 @@ pub(super) fn borg_attack_aux_whirlwind_attack_score(st: &BorgState, _sc: &mut F
             continue;
         };
 
+        sc.record_horde_hit(crate::borg_types::KillIdx(k as u16), d, BORG_ATTACK_MISSILE);
         total_d += d;
     }
 

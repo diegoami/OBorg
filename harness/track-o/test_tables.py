@@ -307,6 +307,7 @@ def main():
     w("        effect_name: Some(std::ffi::CString::new(effect).unwrap()),")
     w("        dice,")
     w("        sides,")
+    w("        ..RaceBlow::default()")
     w("    };")
     w("    let blows = |list: Vec<RaceBlow>| {")
     w("        let mut list = list;")
