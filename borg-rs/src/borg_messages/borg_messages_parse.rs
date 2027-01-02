@@ -70,6 +70,11 @@ pub(super) fn borg_parse_aux(st: &mut BorgState, msg: &[u8], len: i32) {
         borg_note_bytes(&st.log, &note);
     }
 
+    crate::borg_escape::borg_escape_teleport_block::observe_teleport_message(
+        &mut st.borg.teleport_block, &st.items.items, msg,
+        || st.game.square(st.borg.c).no_teleport, &st.log,
+    );
+
     // Notice death
     if prefix(msg, b"You die.") {
         // Abort (unless cheating)

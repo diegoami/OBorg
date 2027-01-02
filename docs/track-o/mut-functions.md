@@ -425,7 +425,7 @@ signature does.
 | borg_magic.rs | `borg_cheat_spells_into` | `st.magic` |  |  |
 | borg_messages.rs | `borg_get_messages` |  |  | `borg_parse`, `borg_react_prompted` |
 | borg_messages/borg_messages_parse.rs | `borg_parse` | `st.messages`, `st.messages.parse_len` |  | `borg_parse_aux` |
-| borg_messages/borg_messages_parse.rs | `borg_parse_aux` | `st.borg.antibounce_count`, `st.borg.dont_react`, `st.borg.goal`, `st.borg.mon`, `st.borg.resistance`, `st.borg.see_inv`, `st.borg.status`, `st.borg.trait_`, `st.cave`, `st.danger.fear_region`, `st.fight_attack.successful_target`, `st.fight_attack.target_closest`, `st.fight_defend.attempting_refresh_resist`, `st.glyph.needs_new_sea`, `st.glyph.track`, `st.io.confirm_target`, `st.items.items`, `st.stairs.less`, `st.stairs.more`, `st.update.failure` |  | `(a closure taking the state mutably)`, `borg_delete_kill`, `borg_flush`, `borg_oops`, `borg_react`, `delete_kills_near`, `parse_monster_message`, `rebuild_glyphs`, `set_temp` |
+| borg_messages/borg_messages_parse.rs | `borg_parse_aux` | `st.borg.antibounce_count`, `st.borg.dont_react`, `st.borg.goal`, `st.borg.mon`, `st.borg.resistance`, `st.borg.see_inv`, `st.borg.status`, `st.borg.teleport_block`, `st.borg.trait_`, `st.cave`, `st.danger.fear_region`, `st.fight_attack.successful_target`, `st.fight_attack.target_closest`, `st.fight_defend.attempting_refresh_resist`, `st.glyph.needs_new_sea`, `st.glyph.track`, `st.io.confirm_target`, `st.items.items`, `st.stairs.less`, `st.stairs.more`, `st.update.failure` |  | `(a closure taking the state mutably)`, `borg_delete_kill`, `borg_flush`, `borg_oops`, `borg_react`, `delete_kills_near`, `parse_monster_message`, `rebuild_glyphs`, `set_temp` |
 | borg_messages.rs | `delete_kills_near` |  |  | `borg_delete_kill` |
 | borg_messages/borg_messages_parse.rs | `parse_monster_message` |  |  | `borg_react`, `rebuild_glyphs` |
 | borg_messages.rs | `rebuild_glyphs` | `st.glyph.track` |  |  |
@@ -445,7 +445,7 @@ signature does.
 | borg_trait.rs | `Trials::finish` | `st.home`, `st.items.items` |  | `leave_trials` |
 | borg_trait.rs | `Trials::notice` |  |  | `Kit::notice` |
 | borg_trait.rs | `Trials::power` |  |  | `Kit::power` |
-| borg_trait/borg_trait_notice.rs | `borg_notice` |  |  | `Kit::put`, `Kit::take`, `borg_notice_into` |
+| borg_trait/borg_trait_notice.rs | `borg_notice` | `st.borg` |  | `Kit::put`, `Kit::take`, `borg_notice_into` |
 | borg_trait/borg_trait_notice.rs | `borg_notice_into` | `st.think.do_spell` |  | `borg_cheat_spells_into` |
 | borg_trait/borg_trait_notice.rs | `borg_notice_player` |  |  | `Kit::put`, `Kit::take` |
 | borg_trait.rs | `keep_player_marks` | `st.borg.goal`, `st.borg.see_inv`, `st.borg.temp` |  |  |
