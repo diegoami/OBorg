@@ -463,7 +463,7 @@ signature does.
 | borg_update.rs | `expire_kills` | `st.kills.kills` |  | `borg_delete_kill` |
 | borg_update.rs | `expire_takes` | `st.takes.takes` |  | `borg_delete_take` |
 | borg_update/borg_update_messages.rs | `goal_message` |  |  | `borg_create_kill`, `borg_locate_kill`, `kill_found`, `locate`, `set_msg_use`, `target_worked` |
-| borg_update/borg_update_messages.rs | `handle_late_messages` |  |  | `borg_count_death`, `borg_delete_kill`, `borg_fear_regional`, `borg_fear_spell`, `borg_locate_kill`, `borg_sleep_kill`, `locate`, `set_msg_use` |
+| borg_update/borg_update_messages.rs | `handle_late_messages` | `st.borg` |  | `borg_count_death`, `borg_delete_kill`, `borg_fear_regional`, `borg_fear_spell`, `borg_locate_kill`, `borg_sleep_kill`, `locate`, `set_msg_use` |
 | borg_update/borg_update_messages.rs | `handle_messages` | `st.fight_attack.successful_target`, `st.think_dungeon.feeling_danger`, `st.think_dungeon.feeling_stuff` |  | `borg_handle_self`, `borg_target_unknown_wall`, `created_traps_here`, `goal_message`, `old_location_message`, `set_msg_use` |
 | borg_update/borg_update_messages.rs | `kill_found` | `st.borg.antibounce_count` |  | `borg_count_death`, `borg_delete_kill`, `set_msg_use` |
 | borg_update/borg_update_messages.rs | `locate` |  |  | `borg_locate_kill`, `set_msg_use` |

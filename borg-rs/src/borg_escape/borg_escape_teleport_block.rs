@@ -4,19 +4,19 @@ use crate::borg::Borg;
 use crate::borg_headers::borg_trait_h::BI_CRSNOTEL;
 use crate::borg_io::{borg_note, NoteLog};
 use crate::borg_item::{inven_feet, inven_wield, BorgItem};
-use crate::borg_types::ArtIdx;
+use crate::borg_types::{ArtIdx, Slot};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct WornIdentity {
-    slot: usize,
+    slot: Slot,
     kind: u32,
     artifact: ArtIdx,
     weight: i16,
 }
 
 impl WornIdentity {
-    fn at(items: &[BorgItem], slot: usize) -> Option<Self> {
-        let item = items.get(slot).filter(|item| item.iqty != 0)?;
+    fn at(items: &[BorgItem], slot: Slot) -> Option<Self> {
+        let item = items.get(slot.ix()).filter(|item| item.iqty != 0)?;
         Some(Self {
             slot,
             kind: item.kind,
@@ -93,12 +93,12 @@ pub(crate) fn observe_teleport_message(
         return;
     }
 
-    let mut worn: Vec<_> = (inven_wield() as usize..=inven_feet() as usize)
-        .filter_map(|slot| WornIdentity::at(items, slot))
+    let mut worn: Vec<_> = (inven_wield()..=inven_feet())
+        .filter_map(|slot| WornIdentity::at(items, Slot(slot)))
         .collect();
     if let Some(name) = name {
         let mut named = worn.iter().filter(|identity| {
-            let bytes: Vec<u8> = items[identity.slot]
+            let bytes: Vec<u8> = items[identity.slot.ix()]
                 .desc
                 .iter()
                 .take_while(|&&c| c != 0)
@@ -135,7 +135,6 @@ mod tests {
     #[test]
     fn curse_blocks_the_phase_scroll_but_leaves_recall_available() {
         use crate::borg_execute::Command;
-        use crate::borg_types::Slot;
         use crate::test_tables::{KIND_PHASE, KIND_RECALL, SV_SCROLL_PHASE, SV_SCROLL_RECALL};
 
         let mut st = warrior_in_a_room();
