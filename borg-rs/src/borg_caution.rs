@@ -764,7 +764,12 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
                         || crate::borg_town_utility::Journey::of(st),
                     )));
 
-        if !defer_recall && borg_recall(st) {
+        if !defer_recall
+            && (!cfg!(feature = "pborg-policy")
+                || st.borg.goal.recalling != 0
+                || borg_caution_recall::can_survive(&st.borg, &st.game, &st.cave, &st.kills, &st.log))
+            && borg_recall(st)
+        {
             borg_note(&st.log, "# Fleeing the level (recall)");
             return true;
         }
@@ -1509,6 +1514,26 @@ mod engine_free_tests {
     }
 
     #[test]
+    fn pending_poison_can_make_starting_recall_unsurvivable() {
+        use crate::borg_types::Slot;
+        use crate::borg_headers::borg_trait_h::{BI_CURHP, BI_ISPOISONED, BI_RPOIS};
+
+        for hp in [34, 35] {
+            let mut st = fleeing_with_recall_scroll(0);
+            st.borg.trait_[BI_CURHP as usize] = hp;
+            st.borg.trait_[BI_ISPOISONED as usize] = 1;
+            st.borg.trait_[BI_RPOIS as usize] = 1;
+            let mut rng = crate::rng::QuickRng { value: 7 };
+            super::borg_caution(&mut st, &mut rng);
+            assert_eq!(
+                st.cmds.recorded().contains(&Command::Read(Slot(1))),
+                hp == 35 || !cfg!(feature = "pborg-policy"),
+                "HP {hp}, commands {:?}", st.cmds.recorded(),
+            );
+        }
+    }
+
+    #[test]
     fn scary_level_keeps_a_ranged_opportunity_before_recall() {
         use crate::borg_headers::borg_trait_h::{BI_AMMO_POWER, BI_AMMO_TVAL, BI_SHOTS};
         use crate::borg_types::{RaceIdx, Slot};
@@ -1874,6 +1899,7 @@ mod engine_free_tests {
 
 // The parts of this module (Track O2, O14).
 mod borg_caution_heal;
+mod borg_caution_recall;
 #[allow(unused_imports)]
 pub use borg_caution_heal::*;
 mod borg_caution_retreat;

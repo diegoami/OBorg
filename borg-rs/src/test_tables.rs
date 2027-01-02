@@ -109,6 +109,7 @@ pub(crate) fn races(mon_blows_max: usize) -> Vec<Race> {
         effect_name: Some(std::ffi::CString::new(effect).unwrap()),
         dice,
         sides,
+        ..RaceBlow::default()
     };
     let blows = |list: Vec<RaceBlow>| {
         let mut list = list;

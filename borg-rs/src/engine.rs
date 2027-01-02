@@ -1898,6 +1898,9 @@ fn read_race(r_idx: usize) -> crate::knowledge::Race {
                     effect_name: effect_name.map(CStr::to_owned),
                     dice: b.dice.dice,
                     sides: b.dice.sides,
+                    base: b.dice.base,
+                    m_bonus: b.dice.m_bonus,
+                    hit_power: if b.effect.is_null() { 0 } else { unsafe { (*b.effect).power } },
                 }
             })
             .collect()
@@ -3397,6 +3400,7 @@ fn player_notice() -> crate::game_view::PlayerNotice {
         max_depth: p.max_depth,
         au: p.au,
         word_recall: p.word_recall,
+        combat_speed: p.state.speed,
         chp: p.chp,
         mhp: p.mhp,
         csp: p.csp,

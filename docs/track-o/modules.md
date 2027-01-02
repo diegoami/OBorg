@@ -42,7 +42,7 @@ part's mutable borrow.
 ## borg_caution.rs
 
 - owns: nothing
-- writes: `st.borg.escapes`, `st.borg.goal`, `st.borg.in_shop`, `st.borg.status`, `st.borg.time`, `st.borg.trait_` (6 functions take the state mutably)
+- writes: `st.borg.escapes`, `st.borg.goal`, `st.borg.in_shop`, `st.borg.status`, `st.borg.time`, `st.borg.trait_` (7 functions take the state mutably)
 - reads: `st.act`, `st.borg`, `st.cave`, `st.cmds`, `st.danger`, `st.flow`, `st.game`, `st.glyph`, `st.item_val`, `st.items`, `st.kills`, `st.log`, `st.stairs`, `st.traits`, `st.view`
 - records: `st.cmds`, `st.log`
 - views: `Means`
@@ -124,6 +124,7 @@ part's mutable borrow.
 - reads: `st.act`, `st.borg`, `st.cmds`, `st.core`, `st.danger`, `st.fight_attack`, `st.game`, `st.item_val`, `st.items`, `st.kills`, `st.log`, `st.magic`, `st.takes`, `st.traits`, `st.update`
 - records: `st.cmds`, `st.log`, `st.work (the flow work)`
 - views: `Me`, `Means`
+- lends the state to: `borg_caution.rs`
 - game: game view, knowledge table
 - takes: the generator
 
