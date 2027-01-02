@@ -184,7 +184,7 @@ part's mutable borrow.
 
 - owns: `st.kills`
 - writes: `st.borg`, `st.borg.c`, `st.borg.goal`, `st.borg.id`, `st.borg.mon`, `st.borg.near`, `st.borg.need_see_invis`, `st.borg.need_shift_panel`, `st.borg.status`, `st.borg.time`, `st.cave`, `st.danger.fear_region`, `st.kills`, `st.kills.cnt`, `st.kills.kills`, `st.kills.nasties_count`, `st.kills.normal_text`, `st.kills.normal_what`, `st.kills.nxt`, `st.kills.race_count`, `st.kills.race_death`, `st.kills.unique_text`, `st.kills.unique_what`, `st.work` (24 functions take the state mutably)
-- reads: `st.act`, `st.core`, `st.danger`, `st.flow`, `st.game`, `st.item_val`, `st.log`, `st.stairs`, `st.takes`, `st.update`
+- reads: `st.act`, `st.core`, `st.danger`, `st.flow`, `st.game`, `st.item_val`, `st.items`, `st.log`, `st.stairs`, `st.takes`, `st.update`
 - records: `st.log`, `st.work (borg_flow_enqueue_grid)`, `st.work (borg_flow_spread)`, `st.work (the flow work)`
 - views: `Means`
 - lends the state to: `borg_fight_attack.rs`, `borg_flow.rs`, `borg_flow_take.rs`

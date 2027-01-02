@@ -403,7 +403,7 @@ impl PhaseLandingSample {
     }
 }
 
-fn phase_prices_unknown(borg: &crate::borg::Borg, game: &crate::game_view::LiveGame) -> bool {
+pub(crate) fn phase_prices_unknown(borg: &crate::borg::Borg, game: &crate::game_view::LiveGame) -> bool {
     cfg!(feature = "pborg-policy")
         && i64::from(borg.tr(BI_CURHP) - pending_phase_poison(borg, game)) * 100
             >= i64::from(borg.tr(BI_MAXHP)) * i64::from(PHASE_UNKNOWN_HP_PERCENT)

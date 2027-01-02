@@ -219,6 +219,9 @@ pub fn borg_near_monster_type(st: &mut BorgState, dist: i32) {
 /// closer; when it gets within 1 grid of the borg, phase away; repeat.
 ///
 pub fn borg_shoot_scoot_safe(st: &BorgState, emergency: i32, turns: i32, b_p: i32, rng: &mut dyn crate::rng::Draw) -> bool {
+    if crate::borg_escape::borg_escape_teleport_block::teleport_blocked(&st.borg, &st.items.items) {
+        return false;
+    }
     let dis = 10;
     let min = dis / 2;
 
@@ -300,7 +303,7 @@ pub fn borg_shoot_scoot_safe(st: &BorgState, emergency: i32, turns: i32, b_p: i3
                     kill.pos,
                     1,
                     /* (the stock Borg passes the direction, not the kill, #502) */
-                    if cfg!(feature = "vanilla-angband") { i as i32 } else { i32::from(ag_kill) },
+                    if cfg!(feature = "vanilla-angband") && !cfg!(feature = "pborg-policy") { i as i32 } else { i32::from(ag_kill) },
                     true,
                     false,
                 ) > i32::from(st.borg.avoidance) * 3 / 10
@@ -322,9 +325,11 @@ pub fn borg_shoot_scoot_safe(st: &BorgState, emergency: i32, turns: i32, b_p: i3
         return false;
     }
 
+    let unknown_scary = crate::borg_escape::phase_prices_unknown(&st.borg, &st.game);
+
     // Simulate 100 attempts
     let mut n = 0;
-    for _k in 0..100 {
+    'samples: for _k in 0..100 {
         let mut x = 0;
         let mut y = 0;
 
@@ -354,8 +359,12 @@ pub fn borg_shoot_scoot_safe(st: &BorgState, emergency: i32, turns: i32, b_p: i3
             // Access
             let ag = st.cave.grid(loc { x: x, y: y });
 
-            // Skip unknown grids
+            // The donor counts a never-seen grid directly at or above the HP threshold.
             if u32::from(ag.feat) == FEAT_NONE {
+                if unknown_scary {
+                    n += 1;
+                    continue 'samples;
+                }
                 i += 1;
                 continue;
             }
@@ -418,4 +427,50 @@ pub fn borg_shoot_scoot_safe(st: &BorgState, emergency: i32, turns: i32, b_p: i3
 
     // Okay
     true
+}
+
+#[cfg(test)]
+mod shoot_scoot_policy_tests {
+    use super::*;
+    use crate::borg_headers::borg_trait_h::{BI_CRSNOTEL, BI_CURHP, BI_MAXHP};
+    use crate::borg_types::RaceIdx;
+    use crate::test_state::{add_monster, warrior_in_a_room};
+    use crate::test_tables::GRIP;
+
+    struct UnknownLanding(usize);
+
+    impl crate::rng::Draw for UnknownLanding {
+        fn randint0(&mut self, bound: u32) -> i32 {
+            assert_eq!(bound, 21);
+            let draw = if self.0 % 2 == 0 { 10 } else { 16 };
+            self.0 += 1;
+            draw
+        }
+    }
+
+    #[test]
+    fn shoot_scoot_counts_unseen_landings_at_the_frozen_hp_threshold() {
+        let mut st = warrior_in_a_room();
+        let at = st.borg.c;
+        add_monster(&mut st, RaceIdx(GRIP), at.x + 1, at.y, 25, true);
+        st.borg.trait_[BI_CLEVEL as usize] = 5;
+        st.borg.trait_[BI_APHASE as usize] = 1;
+        st.borg.trait_[BI_AMISSILES as usize] = 5;
+        st.borg.trait_[BI_LIGHT as usize] = 1;
+        st.borg.trait_[BI_MAXHP as usize] = 100;
+        st.cave.grid_mut(loc { x: at.x + 6, y: at.y }).feat = FEAT_NONE as u8;
+        for hp in [49, 50] {
+            st.borg.trait_[BI_CURHP as usize] = hp;
+            let mut rng = UnknownLanding(0);
+            assert!(!borg_shoot_scoot_safe(&st, 99, 2, 0, &mut rng));
+            assert_eq!(rng.0, if cfg!(feature = "pborg-policy") && hp == 50 { 200 } else { 20_000 });
+        }
+
+        if cfg!(feature = "pborg-policy") {
+            st.borg.trait_[BI_CRSNOTEL as usize] = 1;
+            let mut rng = UnknownLanding(0);
+            assert!(!borg_shoot_scoot_safe(&st, 99, 2, 0, &mut rng));
+            assert_eq!(rng.0, 0);
+        }
+    }
 }
