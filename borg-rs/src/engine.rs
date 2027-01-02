@@ -924,6 +924,10 @@ impl GameRng {
 }
 
 impl crate::rng::Draw for GameRng {
+    fn preview(&self) -> crate::rng::QuickRng {
+        crate::rng::QuickRng { value: rand_state().1 }
+    }
+
     fn randint0(&mut self, m: u32) -> i32 {
         randint0(m)
     }

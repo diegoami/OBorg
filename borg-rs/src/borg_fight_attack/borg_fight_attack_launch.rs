@@ -74,6 +74,7 @@ pub(super) fn borg_launch_bolt_aux_hack(st: &BorgState, sc: &mut FightScratch, i
 
     /* Calculate damage */
     let mut d = borg_launch_damage_one(st, sc, i, dam, typ, ammo_location);
+    sc.record_horde_hit(crate::borg_types::KillIdx(i as u16), d, typ as u32);
 
     /* Return Damage, on Teleport Other, true damage is
      * calculated elsewhere */
@@ -558,6 +559,8 @@ pub(crate) fn borg_launch_bolt_score_on(
                 /* Reset Teleport Other variables */
                 sc.tp_other.n = 0;
 
+                sc.finish_horde_aim(n);
+
                 /* Skip useless attacks */
                 if n <= 0 {
                     continue;
@@ -815,6 +818,7 @@ pub(super) fn borg_launch_arc_score(st: &BorgState, sc: &mut FightScratch, degre
 
         /* Consider it if its a ball spell or right on top of it */
         let n = borg_launch_arc_at_location(st, sc, loc { y: y, x: x }, degrees, dam, typ, max);
+        sc.finish_horde_aim(n);
 
         /* Skip useless attacks */
         if n <= 0 {

@@ -11,18 +11,26 @@
 pub trait Draw {
     /// `randint0(m)` (z-rand.h): a number in `0..m` (0 when `m <= 1`).
     fn randint0(&mut self, m: u32) -> i32;
+
+    /// A preview of the Borg's quick generator for a decision that may not
+    /// advance the live stream.
+    fn preview(&self) -> QuickRng {
+        QuickRng { value: 1 }
+    }
 }
 
 /// z-rand.c's simple generator (`Rand_quick`), with its state
 /// (`Rand_value`): what the game's generator is while the Borg thinks.
-#[cfg(test)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct QuickRng {
     pub value: u32,
 }
 
-#[cfg(test)]
 impl Draw for QuickRng {
+    fn preview(&self) -> Self {
+        *self
+    }
+
     /// `Rand_div(m)` in the simple mode.
     fn randint0(&mut self, m: u32) -> i32 {
         assert!(m <= 0x1000_0000, "randint0({m}): Rand_div would divide by zero");

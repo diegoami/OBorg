@@ -126,6 +126,22 @@ pub(crate) struct FightScratch {
     /// (when not simulating, in its second pass) the locations
     /// `borg_launch_bolt` and `borg_launch_arc` targeted, in order.
     pub events: Vec<FightEvent>,
+    horde: Option<HordeProbe>,
+}
+
+struct HordeProbe {
+    members: [bool; crate::borg_flow_kill::KILLS_MAX],
+    hits: [bool; crate::borg_flow_kill::KILLS_MAX],
+    best: usize,
+}
+
+impl HordeProbe {
+    fn finish_aim(&mut self, score: i32) {
+        if score > 0 {
+            self.best = self.best.max(self.hits.iter().filter(|&&hit| hit).count());
+        }
+        self.hits.fill(false);
+    }
 }
 
 /// A note or a target a fight score records (see [`FightScratch`]).
@@ -162,12 +178,33 @@ impl FightScratch {
             tp_other: TpOther::empty(),
             roll_paranoia: true,
             events: Vec::new(),
+            horde: None,
         }
     }
 
     /// The scratch of the score a perform repeats.
     pub(crate) fn performing(st: &BorgState) -> Self {
         FightScratch { roll_paranoia: false, ..FightScratch::scoring(st) }
+    }
+
+    fn record_horde_hit(&mut self, kill: crate::borg_types::KillIdx, damage: i32, typ: u32) {
+        if let Some(horde) = &mut self.horde {
+            let i = usize::from(kill.0);
+            if damage > 0 && horde.members[i] && !matches!(
+                typ, BORG_ATTACK_AWAY_ALL | BORG_ATTACK_AWAY_ALL_MORGOTH | BORG_ATTACK_AWAY_EVIL
+                    | BORG_ATTACK_DISP_ALL | BORG_ATTACK_OLD_CONF | BORG_ATTACK_TURN_ALL
+                    | BORG_ATTACK_TURN_UNDEAD | BORG_ATTACK_OLD_SLOW | BORG_ATTACK_OLD_SLEEP
+                    | BORG_ATTACK_SLEEP_EVIL | BORG_ATTACK_OLD_POLY
+            ) {
+                horde.hits[i] = true;
+            }
+        }
+    }
+
+    fn finish_horde_aim(&mut self, score: i32) {
+        if let Some(horde) = &mut self.horde {
+            horde.finish_aim(score);
+        }
     }
 
     /// Ask for a note.
@@ -1321,6 +1358,125 @@ pub fn borg_attack(st: &mut BorgState, boosted_bravery: bool, rng: &mut dyn crat
 
     /* Success */
     true
+}
+
+/// PBorg considers the fight too crowded for an ordinary Recall wait
+/// unless an affordable attack can damage at least two of the horde.
+pub(crate) fn recall_horde_needs_recovery(st: &mut BorgState, rng: &dyn crate::rng::Draw) -> bool {
+    let mut probe = HordeProbe {
+        members: [false; crate::borg_flow_kill::KILLS_MAX],
+        hits: [false; crate::borg_flow_kill::KILLS_MAX],
+        best: 0,
+    };
+    let mut near = 0;
+    for (i, kill) in st.kills.kills.iter().enumerate().take(st.kills.nxt.max(0) as usize).skip(1) {
+        if kill.r_idx.0 != 0 && kill.awake && dist_to(&st.borg, kill.pos) <= 3 {
+            probe.members[i] = true;
+            near += 1;
+        }
+    }
+    if near < 7 {
+        return false;
+    }
+
+    let saved_attacking = st.traits.attacking;
+    st.traits.attacking = true;
+    let saved_targets = {
+        let w = st.work.get_mut();
+        let old_targets: Vec<_> = (0..w.temp_n.max(0) as usize).map(|i| w.temp_at(i)).collect();
+        w.temp_n = 0;
+        for kill in st.kills.kills.iter().take(st.kills.nxt.max(0) as usize).skip(1) {
+            if kill.r_idx.0 != 0 && !is_ghost(kill.r_idx)
+                && borg_timer(&st.borg, kill.when) <= 2
+                && dist_to(&st.borg, kill.pos) <= max_range()
+                && grid(&st.cave, kill.pos).info & (BORG_OKAY | BORG_VIEW) == (BORG_OKAY | BORG_VIEW)
+            {
+                w.temp_push(kill.pos);
+            }
+        }
+        old_targets
+    };
+
+    let mut preview = rng.preview();
+    let max_attacks = if st.game.opt(OPT_birth_randarts) { BF_MAX } else { BF_ACT_STARLIGHT };
+    let mut hits = 0;
+    for kind in 0..max_attacks {
+        let mut sc = FightScratch::scoring(st);
+        sc.horde = Some(probe);
+        let attack = attack_move(&st.act, &st.borg, &st.item_val, kind as i32);
+        let score = attack_score_mut(st, &mut sc, attack, &mut preview);
+        sc.finish_horde_aim(score);
+        probe = sc.horde.take().expect("group estimate uses a horde probe");
+        if score > 0 {
+            hits = hits.max(probe.best);
+        }
+        probe.best = 0;
+        if hits >= 2 {
+            break;
+        }
+    }
+
+    set_temp_list(st.work.get_mut(), &saved_targets);
+    st.traits.attacking = saved_attacking;
+    if hits < 2 {
+        borg_note(&st.log, &format!("# Horde waiting for Recall: {near} awake monsters within 3 grids, no usable group attack."));
+    }
+    hits < 2
+}
+
+#[cfg(test)]
+mod recall_horde_tests {
+    use super::*;
+
+    #[test]
+    fn horde_counts_only_damage_on_members_from_acceptable_aims() {
+        let st = crate::test_state::warrior_in_a_room();
+        let mut sc = FightScratch::scoring(&st);
+        let mut members = [false; crate::borg_flow_kill::KILLS_MAX];
+        members[1] = true;
+        members[2] = true;
+        sc.horde = Some(HordeProbe { members, hits: [false; crate::borg_flow_kill::KILLS_MAX], best: 0 });
+        let one = crate::borg_types::KillIdx(1);
+        let two = crate::borg_types::KillIdx(2);
+        let other = crate::borg_types::KillIdx(3);
+
+        sc.record_horde_hit(one, 10, BORG_ATTACK_FIRE);
+        sc.record_horde_hit(two, 10, BORG_ATTACK_FIRE);
+        sc.finish_horde_aim(-1);
+        sc.record_horde_hit(one, 10, BORG_ATTACK_FIRE);
+        sc.record_horde_hit(one, 10, BORG_ATTACK_FIRE);
+        sc.record_horde_hit(two, 10, BORG_ATTACK_OLD_SLEEP);
+        sc.record_horde_hit(other, 10, BORG_ATTACK_FIRE);
+        sc.finish_horde_aim(10);
+        assert_eq!(sc.horde.as_ref().unwrap().best, 1);
+        sc.record_horde_hit(one, 10, BORG_ATTACK_FIRE);
+        sc.record_horde_hit(two, 10, BORG_ATTACK_FIRE);
+        sc.finish_horde_aim(20);
+        assert_eq!(sc.horde.as_ref().unwrap().best, 2);
+    }
+
+    #[test]
+    fn seven_awake_monsters_trigger_a_preview_that_preserves_live_state() {
+        let mut st = crate::test_state::warrior_in_a_room();
+        let rng = crate::rng::QuickRng { value: 7 };
+        let c = st.borg.c;
+        st.work.get_mut().temp_push(c);
+        for (i, (dx, dy)) in [(1, 0), (0, 1), (-1, 0), (0, -1), (2, 0), (0, 2), (-2, 0)]
+            .into_iter().enumerate()
+        {
+            crate::test_state::add_monster(
+                &mut st, crate::borg_types::RaceIdx(crate::test_tables::CAVE_SPIDER),
+                c.x + dx, c.y + dy, 7, true,
+            );
+            assert_eq!(recall_horde_needs_recovery(&mut st, &rng), i == 6);
+        }
+        assert_eq!(rng.value, 7);
+        assert!(!st.traits.attacking);
+        assert_eq!(st.work.get().temp_n, 1);
+        assert_eq!(st.work.get().temp_at(0), (c.y, c.x));
+        assert!(st.cmds.recorded().is_empty());
+        assert!(st.cmds.records().is_empty());
+    }
 }
 
 #[cfg(test)]
