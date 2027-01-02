@@ -11,6 +11,9 @@ pub fn borg_notice(st: &mut BorgState, notice_swap: bool) {
     let mut kit = Kit::take(st);
     borg_notice_into(st, &mut kit, notice_swap);
     kit.put(st);
+    crate::borg_escape::borg_escape_teleport_block::forget_replaced_teleport_curse(
+        &mut st.borg, &st.items.items, &st.log,
+    );
 }
 
 /// `borg_notice_player` on the live records (see [`borg_notice`]).

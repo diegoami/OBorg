@@ -46,6 +46,8 @@ use crate::headers::list_terrain_h::{FEAT_LAVA, FEAT_LESS, FEAT_NONE};
 use crate::headers::z_type_h::loc;
 use crate::state::BorgState;
 
+pub(crate) mod borg_escape_teleport_block;
+
 const CLASS_WARRIOR: i32 = 0;
 const CLASS_MAGE: i32 = 1;
 const CLASS_PRIEST: i32 = 3;
@@ -455,7 +457,7 @@ fn count_scary(
 /// Help determine if PHASE_DOOR seems like a good idea
 pub fn borg_safe_to_phase(st: &BorgState, emergency: i32, turns: i32, rng: &mut dyn crate::rng::Draw) -> bool {
     // PBorg's frozen escape_teleport_block guard runs before the landing draws.
-    if cfg!(feature = "pborg-policy") && st.borg.tr(BI_CRSNOTEL) != 0 {
+    if borg_escape_teleport_block::teleport_blocked(&st.borg, &st.items.items) {
         return false;
     }
 

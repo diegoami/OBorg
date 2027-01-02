@@ -68,6 +68,7 @@ pub struct Borg {
     pub times_twitch: i16,
     pub escapes: i16,
     pub trying_unknown: bool,
+    pub(crate) teleport_block: Option<crate::borg_escape::borg_escape_teleport_block::TeleportBlock>,
     /// `borg.dont_react`: the reaction gate (set while knocked out or
     /// paralyzed, cleared on every message pump).
     pub dont_react: bool,

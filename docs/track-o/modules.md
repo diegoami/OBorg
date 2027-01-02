@@ -102,7 +102,7 @@ part's mutable borrow.
 
 - owns: nothing
 - writes: `st.borg.escapes`, `st.borg.goal`, `st.borg.time`, `st.borg.times_twitch`, `st.borg.trait_` (3 functions take the state mutably)
-- reads: `st.act`, `st.borg`, `st.cave`, `st.cmds`, `st.core`, `st.danger`, `st.game`, `st.item_val`, `st.kills`, `st.log`, `st.prepared`, `st.update`
+- reads: `st.act`, `st.borg`, `st.cave`, `st.cmds`, `st.core`, `st.danger`, `st.game`, `st.item_val`, `st.items`, `st.kills`, `st.log`, `st.prepared`, `st.update`
 - records: `st.cmds`, `st.log`
 - views: `Means`
 - game: game view, knowledge table
@@ -422,7 +422,7 @@ part's mutable borrow.
 ## borg_messages.rs
 
 - owns: `st.messages`
-- writes: `st.borg.antibounce_count`, `st.borg.dont_react`, `st.borg.goal`, `st.borg.mon`, `st.borg.resistance`, `st.borg.see_inv`, `st.borg.status`, `st.borg.temp`, `st.borg.trait_`, `st.cave`, `st.danger.fear_region`, `st.fight_attack.successful_target`, `st.fight_attack.target_closest`, `st.fight_defend.attempting_refresh_resist`, `st.glyph.needs_new_sea`, `st.glyph.track`, `st.io.confirm_target`, `st.items.items`, `st.messages`, `st.messages.hit_by`, `st.messages.parse_len`, `st.messages.spell`, `st.messages.spell_invis`, `st.messages.suffix_pain`, `st.msgs`, `st.stairs.less`, `st.stairs.more`, `st.update.failure` (12 functions take the state mutably)
+- writes: `st.borg.antibounce_count`, `st.borg.dont_react`, `st.borg.goal`, `st.borg.mon`, `st.borg.resistance`, `st.borg.see_inv`, `st.borg.status`, `st.borg.teleport_block`, `st.borg.temp`, `st.borg.trait_`, `st.cave`, `st.danger.fear_region`, `st.fight_attack.successful_target`, `st.fight_attack.target_closest`, `st.fight_defend.attempting_refresh_resist`, `st.glyph.needs_new_sea`, `st.glyph.track`, `st.io.confirm_target`, `st.items.items`, `st.messages`, `st.messages.hit_by`, `st.messages.parse_len`, `st.messages.spell`, `st.messages.spell_invis`, `st.messages.suffix_pain`, `st.msgs`, `st.stairs.less`, `st.stairs.more`, `st.update.failure` (12 functions take the state mutably)
 - reads: `st.borg`, `st.cmds`, `st.danger`, `st.fight_attack`, `st.fight_defend`, `st.game`, `st.glyph`, `st.io`, `st.items`, `st.kills`, `st.log`, `st.stairs`, `st.update`
 - records: `st.cmds`, `st.log`
 - lends the state to: `borg_flow_kill.rs`, `borg_io.rs`, `borg_messages_react.rs`, `borg_think.rs`
@@ -638,7 +638,7 @@ part's mutable borrow.
 
 - owns: `st.traits`
 - writes: `st.borg`, `st.borg.activation`, `st.borg.amt_book`, `st.borg.amt_statgain`, `st.borg.book_idx`, `st.borg.goal`, `st.borg.has`, `st.borg.need_statgain`, `st.borg.see_inv`, `st.borg.temp`, `st.borg.trait_`, `st.home`, `st.items.items`, `st.think.do_spell`, `st.trait_swap`, `st.traits` (18 functions take the state mutably)
-- reads: `st.act`, `st.core`, `st.game`, `st.item_val`, `st.items`, `st.kills`, `st.magic`, `st.store`, `st.think`
+- reads: `st.act`, `st.core`, `st.game`, `st.item_val`, `st.items`, `st.kills`, `st.log`, `st.magic`, `st.store`, `st.think`
 - views: `HomeState`, `Kit`, `Me`
 - lends the state to: `borg_magic.rs`, `borg_power.rs`, `regress.rs`
 - game: game view, knowledge table
