@@ -93,7 +93,7 @@ pub(super) fn borg_danger_spell(
         match u32::from(kill.spell[q]) {
             RSF_SHRIEK => {
                 // Add fear for the effect
-                p += 5;
+                p += me.fear(5);
             }
 
             RSF_WHIP => {
@@ -139,7 +139,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 40;
+                p += me.fear(40);
             }
 
             RSF_BR_ELEC => 'b: {
@@ -161,7 +161,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_BR_FIRE => 'b: {
@@ -183,7 +183,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 40;
+                p += me.fear(40);
             }
 
             RSF_BR_COLD => 'b: {
@@ -205,7 +205,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_BR_POIS => 'b: {
@@ -227,7 +227,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_BR_NETH => 'b: {
@@ -241,7 +241,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 125;
+                p += me.fear(125);
             }
 
             RSF_BR_LIGHT => 'b: {
@@ -257,9 +257,9 @@ pub(super) fn borg_danger_spell(
                 if me.borg.tr(BI_RBLIND) != 0 {
                     break 'b;
                 }
-                p += 20;
+                p += me.fear(20);
                 if me.borg.tr(BI_CLASS) == CLASS_MAGE {
-                    p += 20;
+                    p += me.fear(20);
                 }
             }
 
@@ -278,9 +278,9 @@ pub(super) fn borg_danger_spell(
                 if me.borg.tr(BI_RBLIND) != 0 {
                     break 'b;
                 }
-                p += 20;
+                p += me.fear(20);
                 if me.borg.tr(BI_CLASS) == CLASS_MAGE {
-                    p += 20;
+                    p += me.fear(20);
                 }
             }
 
@@ -298,13 +298,13 @@ pub(super) fn borg_danger_spell(
                 }
                 // if already stunned be REALLY nervous about this
                 if me.borg.tr(BI_ISSTUN) != 0 {
-                    z += 500;
+                    z += me.fear(500);
                 }
                 if me.borg.tr(BI_ISHEAVYSTUN) != 0 {
-                    z += 1000;
+                    z += me.fear(1000);
                 }
                 // Add fear for the effect
-                p += 50;
+                p += me.fear(50);
             }
 
             RSF_BR_CHAO => 'b: {
@@ -317,11 +317,11 @@ pub(super) fn borg_danger_spell(
                     z = (z * 6) / 9;
                 }
                 // Add fear for the effect
-                p += 100;
+                p += me.fear(100);
                 if me.borg.tr(BI_RKAOS) != 0 {
                     break 'b;
                 }
-                p += 200;
+                p += me.fear(200);
             }
 
             RSF_BR_DISE => 'b: {
@@ -336,7 +336,7 @@ pub(super) fn borg_danger_spell(
                 if me.borg.tr(BI_RDIS) != 0 {
                     break 'b;
                 }
-                p += 500;
+                p += me.fear(500);
             }
 
             RSF_BR_NEXU => 'b: {
@@ -352,7 +352,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 100;
+                p += me.fear(100);
             }
 
             RSF_BR_TIME => {
@@ -362,7 +362,7 @@ pub(super) fn borg_danger_spell(
                     z = 150;
                 }
                 // Add fear for the effect
-                p += 250;
+                p += me.fear(250);
             }
 
             RSF_BR_INER => {
@@ -372,7 +372,7 @@ pub(super) fn borg_danger_spell(
                     z = 200;
                 }
                 // Add fear for the effect
-                p += 100;
+                p += me.fear(100);
             }
 
             RSF_BR_GRAV => 'b: {
@@ -382,16 +382,16 @@ pub(super) fn borg_danger_spell(
                     z = 200;
                 }
                 // Add fear for the effect
-                p += 100;
+                p += me.fear(100);
                 if me.borg.tr(STUN_PROTECTION) != 0 {
                     break 'b;
                 }
                 // if already stunned be REALLY nervous about this
                 if me.borg.tr(BI_ISSTUN) != 0 {
-                    z += 500;
+                    z += me.fear(500);
                 }
                 if me.borg.tr(BI_ISHEAVYSTUN) != 0 {
-                    z += 1000;
+                    z += me.fear(1000);
                 }
             }
 
@@ -408,7 +408,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 50;
+                p += me.fear(50);
             }
 
             RSF_BR_PLAS => 'b: {
@@ -422,13 +422,13 @@ pub(super) fn borg_danger_spell(
                 }
                 // Pump this up if you have goi so that the borg is sure
                 // to be made nervous
-                p += 100;
+                p += me.fear(100);
                 // if already stunned be REALLY nervous about this
                 if me.borg.tr(BI_ISSTUN) != 0 {
-                    z += 500;
+                    z += me.fear(500);
                 }
                 if me.borg.tr(BI_ISHEAVYSTUN) != 0 {
-                    z += 1000;
+                    z += me.fear(1000);
                 }
             }
 
@@ -443,13 +443,13 @@ pub(super) fn borg_danger_spell(
                 }
                 // if already stunned be REALLY nervous about this
                 if me.borg.tr(BI_ISSTUN) != 0 {
-                    z += 100;
+                    z += me.fear(100);
                 }
                 if me.borg.tr(BI_ISHEAVYSTUN) != 0 {
-                    z += 500;
+                    z += me.fear(500);
                 }
                 // Add fear for the effect
-                p += 50;
+                p += me.fear(50);
             }
 
             RSF_BR_MANA => {
@@ -485,7 +485,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 40;
+                p += me.fear(40);
             }
 
             RSF_BA_ELEC => 'b: {
@@ -503,7 +503,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_BA_FIRE => 'b: {
@@ -521,7 +521,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 40;
+                p += me.fear(40);
             }
 
             RSF_BA_COLD => 'b: {
@@ -539,7 +539,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_BA_POIS => 'b: {
@@ -557,7 +557,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_BA_SHAR => 'b: {
@@ -569,7 +569,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_BA_NETH => 'b: {
@@ -581,7 +581,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 250;
+                p += me.fear(250);
             }
 
             RSF_BA_WATE => 'b: {
@@ -591,31 +591,31 @@ pub(super) fn borg_danger_spell(
                 }
                 // if already stunned be REALLY nervous about this
                 if me.borg.tr(BI_ISSTUN) != 0 {
-                    p += 500;
+                    p += me.fear(500);
                 }
                 if me.borg.tr(BI_ISHEAVYSTUN) != 0 {
-                    p += 1000;
+                    p += me.fear(1000);
                 }
                 if me.borg.tr(BI_RCONF) != 0 {
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 50;
+                p += me.fear(50);
                 if me.borg.tr(BI_CLASS) == CLASS_MAGE {
-                    p += 20;
+                    p += me.fear(20);
                 }
             }
 
             RSF_BA_MANA => {
                 z = (spell_power * 5) + (10 * 10);
                 // Add fear for the effect
-                p += 50;
+                p += me.fear(50);
             }
 
             RSF_BA_HOLY => {
                 z = 10 + ((spell_power * 3) / 2 + 1) / 2;
                 // Add fear for the effect
-                p += 50;
+                p += me.fear(50);
             }
 
             RSF_BA_DARK => 'b: {
@@ -630,9 +630,9 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
                 if me.borg.tr(BI_CLASS) == CLASS_MAGE {
-                    p += 20;
+                    p += me.fear(20);
                 }
             }
 
@@ -648,9 +648,9 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
                 if me.borg.tr(BI_CLASS) == CLASS_MAGE {
-                    p += 20;
+                    p += me.fear(20);
                 }
             }
 
@@ -661,10 +661,10 @@ pub(super) fn borg_danger_spell(
                 }
                 // if already stunned be REALLY nervous about this
                 if me.borg.tr(BI_ISSTUN) != 0 {
-                    p += 500;
+                    p += me.fear(500);
                 }
                 if me.borg.tr(BI_ISHEAVYSTUN) != 0 {
-                    p += 1000;
+                    p += me.fear(1000);
                 }
                 // (C: `if (borg.trait[BI_RCONF]) break;` here, the last
                 // statement of the case)
@@ -672,20 +672,20 @@ pub(super) fn borg_danger_spell(
 
             RSF_DRAIN_MANA => {
                 if me.borg.tr(BI_MAXSP) != 0 {
-                    p += 100;
+                    p += me.fear(100);
                 }
             }
 
             RSF_MIND_BLAST => {
                 if me.borg.tr(BI_SAV) < 100 {
-                    if cfg!(feature = "vanilla-angband") {
+                    if cfg!(feature = "vanilla-angband") && !me.damage_only {
                         // the stock Borg's estimate (0140)
                         z = spell_power / 2 + 1;
                     } else {
                         // 8d8 damage followed by 3+1d4 turns of confusion.
                         z = 8 * 8;
                         if me.borg.tr(BI_RCONF) == 0 {
-                            p += 10;
+                            p += me.fear(10);
                         }
                     }
                 }
@@ -693,7 +693,7 @@ pub(super) fn borg_danger_spell(
 
             RSF_BRAIN_SMASH => {
                 z = (12 * (15 + 1)) / 2;
-                p += 200 - 2 * me.borg.tr(BI_SAV);
+                p += me.fear(200) - 2 * me.borg.tr(BI_SAV);
                 if p < 0 {
                     p = 0;
                 }
@@ -724,7 +724,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 40;
+                p += me.fear(40);
             }
 
             RSF_BO_ELEC => 'b: {
@@ -743,7 +743,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_BO_FIRE => 'b: {
@@ -762,7 +762,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 40;
+                p += me.fear(40);
             }
 
             RSF_BO_COLD => 'b: {
@@ -781,7 +781,7 @@ pub(super) fn borg_danger_spell(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_BO_POIS => 'b: {
@@ -808,7 +808,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 200;
+                p += me.fear(200);
             }
 
             RSF_BO_WATE => 'b: {
@@ -819,18 +819,18 @@ pub(super) fn borg_danger_spell(
                 }
                 // if already stunned be REALLY nervous about this
                 if me.borg.tr(BI_ISSTUN) != 0 {
-                    p += 500;
+                    p += me.fear(500);
                 }
                 if me.borg.tr(BI_ISHEAVYSTUN) != 0 {
-                    p += 1000;
+                    p += me.fear(1000);
                 }
                 if me.borg.tr(BI_RCONF) != 0 {
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
                 if me.borg.tr(BI_CLASS) == CLASS_MAGE {
-                    p += 20;
+                    p += me.fear(20);
                 }
             }
 
@@ -838,7 +838,7 @@ pub(super) fn borg_danger_spell(
                 z = (spell_power * 5) / 2 + 50;
                 bolt = true;
                 // Add fear for the effect
-                p += 50;
+                p += me.fear(50);
             }
 
             RSF_BO_PLAS => 'b: {
@@ -849,10 +849,10 @@ pub(super) fn borg_danger_spell(
                 }
                 // if already stunned be REALLY nervous about this
                 if me.borg.tr(BI_ISSTUN) != 0 {
-                    z += 500;
+                    z += me.fear(500);
                 }
                 if me.borg.tr(BI_ISHEAVYSTUN) != 0 {
-                    z += 1000;
+                    z += me.fear(1000);
                 }
             }
 
@@ -860,16 +860,16 @@ pub(super) fn borg_danger_spell(
                 z = (6 * 6) + spell_power;
                 bolt = true;
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
                 if me.borg.tr(STUN_PROTECTION) != 0 {
                     break 'b;
                 }
                 // if already stunned be REALLY nervous about this
                 if me.borg.tr(BI_ISSTUN) != 0 {
-                    z += 50;
+                    z += me.fear(50);
                 }
                 if me.borg.tr(BI_ISHEAVYSTUN) != 0 {
-                    z += 1000;
+                    z += me.fear(1000);
                 }
             }
 
@@ -906,7 +906,7 @@ pub(super) fn borg_danger_spell(
             RSF_SCARE => {
                 if me.borg.tr(BI_SAV) < 100 {
                     // Add fear for the effect
-                    p += 10;
+                    p += me.fear(10);
                 }
             }
 
@@ -918,7 +918,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 10;
+                p += me.fear(10);
             }
 
             RSF_CONF => 'b: {
@@ -929,7 +929,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 10;
+                p += me.fear(10);
             }
 
             RSF_SLOW => 'b: {
@@ -940,7 +940,7 @@ pub(super) fn borg_danger_spell(
                     break 'b;
                 }
                 // Add fear for the effect
-                p += 5;
+                p += me.fear(5);
             }
 
             RSF_HOLD => 'b: {
@@ -950,17 +950,17 @@ pub(super) fn borg_danger_spell(
                 if me.borg.tr(BI_SAV) >= 100 {
                     break 'b;
                 }
-                p += 150;
+                p += me.fear(150);
             }
 
             RSF_HASTE => {
                 // Add fear for the effect
-                p += 10;
+                p += me.fear(10);
             }
 
             RSF_HEAL => {
                 // Add fear for the effect
-                p += 10;
+                p += me.fear(10);
             }
 
             RSF_HEAL_KIN => {}
@@ -969,55 +969,55 @@ pub(super) fn borg_danger_spell(
 
             RSF_TPORT => {
                 // Add fear for the effect
-                p += 10;
+                p += me.fear(10);
             }
 
             RSF_TELE_TO => {
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_TELE_SELF_TO => {
                 // Add fear for the effect
-                p += 20;
+                p += me.fear(20);
             }
 
             RSF_TELE_AWAY => {
                 // Add fear for the effect
-                p += 10;
+                p += me.fear(10);
             }
 
             RSF_TELE_LEVEL => {
                 if me.borg.tr(BI_SAV) < 100 {
                     // Add fear for the effect
-                    p += 50;
+                    p += me.fear(50);
                 }
             }
 
             RSF_DARKNESS => {
                 // Add fear for the effect
-                p += 5;
+                p += me.fear(5);
             }
 
             RSF_TRAPS => {
                 // Add fear for the effect
-                p += 50;
+                p += me.fear(50);
             }
 
             RSF_FORGET => {
                 if me.borg.tr(BI_SAV) < 100 {
                     // if you are a spell caster, this is a big issue
                     if me.borg.tr(BI_CURSP) < 15 {
-                        p += 500;
+                        p += me.fear(500);
                     } else {
-                        p += 30;
+                        p += me.fear(30);
                     }
                 }
             }
 
             RSF_SHAPECHANGE => {
                 // Add fear for the effect
-                p += 200;
+                p += me.fear(200);
             }
 
             // Summoning is only as dangerous as the monster that is

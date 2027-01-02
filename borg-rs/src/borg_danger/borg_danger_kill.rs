@@ -206,7 +206,7 @@ pub(super) fn danger_one_kill(
     // multipliers yield some trouble when I am weak
     if rf(kill, RF_MULTIPLY) && me.borg.tr(BI_CLEVEL) < 20 {
         // extra 50%
-        v1 += v1 * 15 / 10;
+        v1 += v1 * me.fear(15) / 10;
     }
 
     let has_friends = r_ptr.has_friends;
@@ -215,10 +215,10 @@ pub(super) fn danger_one_kill(
     if has_friends && me.borg.tr(BI_CLEVEL) < 20 {
         if me.borg.tr(BI_CLEVEL) < 15 {
             // extra 80%
-            v1 += v1 * 18 / 10;
+            v1 += v1 * me.fear(18) / 10;
         } else {
             // extra 30%
-            v1 += v1 * 13 / 10;
+            v1 += v1 * me.fear(13) / 10;
         }
     }
 
@@ -460,12 +460,12 @@ pub(super) fn danger_one_kill(
 
     // multipliers yield some trouble when I am weak
     if rf(kill, RF_MULTIPLY) && me.borg.tr(BI_CLEVEL) < 20 {
-        v2 += v2 * 12 / 10;
+        v2 += v2 * me.fear(12) / 10;
     }
 
     // Friends yield some trouble when I am weak
     if has_friends && me.borg.tr(BI_CLEVEL) < 20 {
-        v2 += v2 * 12 / 10;
+        v2 += v2 * me.fear(12) / 10;
     }
 
     // Reduce danger from sleeping monsters
@@ -607,7 +607,7 @@ pub fn borg_danger_as(
 
     // Base danger (from regional fear) but not within a vault.  Cheating the
     // floor grid
-    if !st.game.square(loc { x: x, y: y }).vault && me.borg.tr(BI_CDEPTH) <= 80 {
+    if !me.damage_only && !st.game.square(loc { x: x, y: y }).vault && me.borg.tr(BI_CDEPTH) <= 80 {
         p += i32::from(st.danger.fear_region[(y / 11) as usize][(x / 11) as usize]) * c;
     }
 
@@ -619,7 +619,7 @@ pub fn borg_danger_as(
     // Added danger (from a lot of monsters).
     // But do not add it if we have been bouncing for too long, or monster's
     // in a vault.  The fear_monsters[][] can induce some bouncy behavior.
-    if me.borg.antibounce_count <= 200 && !st.game.square(loc { x: x, y: y }).vault {
+    if !me.damage_only && me.borg.antibounce_count <= 200 && !st.game.square(loc { x: x, y: y }).vault {
         p += i32::from(st.danger.fear_monsters[y as usize][x as usize]) * c;
     }
 
