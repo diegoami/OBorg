@@ -56,7 +56,7 @@ pub(super) fn dungeon_return_to_stair(st: &mut BorgState, rng: &mut dyn crate::r
 
 pub(super) fn dungeon_flee_level(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool {
     /* Flee the level */
-    if st.borg.goal.fleeing && st.borg.goal.recalling == 0 {
+    if st.borg.goal.fleeing && !crate::borg_caution::recall_restricts(&st.borg) {
         /* Take the next stairs */
         borg_record(&st.cmds, Record::StairMore(true));
         borg_record(&st.cmds, Record::StairLess(!force_descend(&st.game)));
@@ -265,7 +265,7 @@ pub(super) fn dungeon_leave_level_goal(st: &mut BorgState, rng: &mut dyn crate::
     /*** Leave the level XXX XXX XXX ***/
 
     /* Leave the level */
-    if (st.borg.goal.leaving && st.borg.goal.recalling == 0 && st.borg.mon.unique == 0)
+    if (st.borg.goal.leaving && !crate::borg_caution::recall_restricts(&st.borg) && st.borg.mon.unique == 0)
         || borg_trip::legacy_sale_hold(st)
     {
         let mut stair_less = st.borg.stair_less;
