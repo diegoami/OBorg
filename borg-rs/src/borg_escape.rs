@@ -454,6 +454,11 @@ fn count_scary(
 
 /// Help determine if PHASE_DOOR seems like a good idea
 pub fn borg_safe_to_phase(st: &BorgState, emergency: i32, turns: i32, rng: &mut dyn crate::rng::Draw) -> bool {
+    // PBorg's frozen escape_teleport_block guard runs before the landing draws.
+    if cfg!(feature = "pborg-policy") && st.borg.tr(BI_CRSNOTEL) != 0 {
+        return false;
+    }
+
     // must have the ability
     if st.borg.tr(BI_APHASE) == 0 {
         return false;
@@ -1276,4 +1281,24 @@ pub fn borg_escape(st: &mut BorgState, b_q: i32, rng: &mut dyn crate::rng::Draw)
     }
 
     false
+}
+
+#[cfg(test)]
+mod phase_policy_tests {
+    use super::*;
+
+    #[test]
+    fn known_curse_skips_the_phase_landing_rng_only_in_pborg_policy() {
+        crate::test_state::assert_frozen_setting("escape_teleport_block", 1);
+        let mut st = crate::test_state::warrior_in_a_room();
+        st.borg.trait_[BI_APHASE as usize] = 1;
+        for cursed in [false, true] {
+            st.borg.trait_[BI_CRSNOTEL as usize] = i32::from(cursed);
+            let mut rng = crate::rng::QuickRng { value: 7 };
+            let safe = borg_safe_to_phase(&st, 100, 1, &mut rng);
+            let blocked = cursed && cfg!(feature = "pborg-policy");
+            assert_eq!(safe, !blocked);
+            assert_eq!(rng.value == 7, blocked);
+        }
+    }
 }
