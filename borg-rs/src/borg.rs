@@ -69,6 +69,7 @@ pub struct Borg {
     pub escapes: i16,
     pub trying_unknown: bool,
     pub(crate) phase_damage_watch: crate::borg_escape::borg_escape_phase::DamageWatch,
+    pub(crate) phase_landing_sample: std::cell::Cell<Option<crate::borg_escape::PhaseLandingSample>>,
     pub(crate) phase_unseen_attack: Option<(i32, loc)>,
     pub(crate) teleport_block: Option<crate::borg_escape::borg_escape_teleport_block::TeleportBlock>,
     /// `borg.dont_react`: the reaction gate (set while knocked out or

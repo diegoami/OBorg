@@ -374,6 +374,62 @@ fn pending_phase_poison(borg: &crate::borg::Borg, game: &crate::game_view::LiveG
     ticks.saturating_mul(1i32.saturating_sub(borg.tr(BI_DAM_RED)).max(0))
 }
 
+const PHASE_UNKNOWN_TOLERANCE: i32 = 75;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CountUnknown {
+    Skip,
+    Scary,
+    Only,
+}
+
+#[derive(Default)]
+struct LandingCounts {
+    scary: i32,
+    unknown: i32,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct PhaseLandingSample {
+    think: BorgTime,
+    at: loc,
+    unknown: i32,
+    tolerance: i32,
+}
+
+impl PhaseLandingSample {
+    fn current(self, borg: &crate::borg::Borg) -> bool {
+        self.think == borg.time.now && self.at == borg.c
+    }
+}
+
+fn phase_prices_unknown(borg: &crate::borg::Borg, game: &crate::game_view::LiveGame) -> bool {
+    cfg!(feature = "pborg-policy")
+        && i64::from(borg.tr(BI_CURHP) - pending_phase_poison(borg, game)) * 100
+            >= i64::from(borg.tr(BI_MAXHP)) * i64::from(PHASE_UNKNOWN_HP_PERCENT)
+}
+
+/// Reuse this think's landing sample with the stricter tolerance.
+fn unsampled_phase_allowed(
+    borg: &crate::borg::Borg,
+    game: &crate::game_view::LiveGame,
+    log: &crate::borg_io::NoteLog,
+    sample: impl FnOnce() -> i32,
+) -> bool {
+    if !phase_prices_unknown(borg, game) {
+        return true;
+    }
+    let previous = borg.phase_landing_sample.get().filter(|memo| memo.current(borg));
+    let (unknown, tolerance) = previous.map_or_else(
+        || (sample(), PHASE_UNKNOWN_TOLERANCE),
+        |memo| (memo.unknown, memo.tolerance.min(PHASE_UNKNOWN_TOLERANCE)),
+    );
+    if unknown > tolerance {
+        borg_note(log, &format!("# No Phase. Never-seen squares: {unknown} (limit {tolerance})"));
+    }
+    unknown <= tolerance
+}
+
 /// The common part of `borg_safe_to_phase` and `borg_caution_teleport`:
 /// simulate 100 jumps of range `dis` and count the "scary" landing grids.
 ///
@@ -385,17 +441,17 @@ fn count_scary(
     st: &BorgState,
     dis: i32,
     turns: i32,
-    unknown_counts_as_scary: bool,
+    unknown: CountUnknown,
     mut skip_unknown: impl FnMut(&BorgState, i32, i32) -> bool,
     rng: &mut dyn crate::rng::Draw,
-) -> i32 {
+) -> LandingCounts {
     let min = dis / 2;
 
     // `ag` of C, as a position
     let mut ag = (st.borg.c.x, st.borg.c.y);
 
     // Simulate 100 attempts
-    let mut n = 0;
+    let mut counts = LandingCounts::default();
     'samples: for _k in 0..100 {
         let mut x = 0;
         let mut y = 0;
@@ -425,8 +481,9 @@ fn count_scary(
 
             // Skip unknown grids
             if skip_unknown(st, x, y) {
-                if unknown_counts_as_scary {
-                    n += 1;
+                if unknown != CountUnknown::Skip {
+                    counts.unknown += 1;
+                    counts.scary += 1;
                     continue 'samples;
                 }
                 i += 1;
@@ -455,9 +512,13 @@ fn count_scary(
             break;
         }
 
+        if unknown == CountUnknown::Only {
+            continue;
+        }
+
         // If low level, unknown squares are scary
         if u32::from(st.cave.grid(loc { x: ag.0, y: ag.1 }).feat) == FEAT_NONE && st.borg.tr(BI_MAXHP) < 30 {
-            n += 1;
+            counts.scary += 1;
             continue;
         }
 
@@ -466,7 +527,7 @@ fn count_scary(
         // assume that there is unknown spots that you would be able
         // to go but may be dangerous.
         if i >= 100 {
-            n += 1;
+            counts.scary += 1;
             continue;
         }
 
@@ -475,10 +536,10 @@ fn count_scary(
 
         // if *very* scary, do not allow jumps at all
         if p > st.borg.tr(BI_CURHP) {
-            n += 1;
+            counts.scary += 1;
         }
     }
-    n
+    counts
 }
 
 /// Help determine if PHASE_DOOR seems like a good idea
@@ -494,12 +555,20 @@ pub fn borg_safe_to_phase(st: &BorgState, emergency: i32, turns: i32, rng: &mut 
     }
 
     // A real HP emergency keeps the donor's original skip-and-retry behavior.
-    let unknown_counts_as_scary = cfg!(feature = "pborg-policy")
-        && i64::from(st.borg.tr(BI_CURHP) - pending_phase_poison(&st.borg, &st.game)) * 100
-            >= i64::from(st.borg.tr(BI_MAXHP)) * i64::from(PHASE_UNKNOWN_HP_PERCENT);
-    let n = count_scary(st, 10, turns, unknown_counts_as_scary, |st, x, y| {
-        u32::from(st.cave.grid(loc { x: x, y: y }).feat) == FEAT_NONE
+    let price_unknown = phase_prices_unknown(&st.borg, &st.game);
+    let unknown = if price_unknown { CountUnknown::Scary } else { CountUnknown::Skip };
+    let counts = count_scary(st, 10, turns, unknown, |st, x, y| {
+        u32::from(st.cave.grid(loc { x, y }).feat) == FEAT_NONE
     }, rng);
+    if price_unknown {
+        st.borg.phase_landing_sample.set(Some(PhaseLandingSample {
+            think: st.borg.time.now,
+            at: st.borg.c,
+            unknown: counts.unknown,
+            tolerance: emergency,
+        }));
+    }
+    let n = counts.scary;
 
     // Too much danger
     // in an emergency try with extra danger allowed
@@ -530,14 +599,14 @@ pub fn borg_caution_teleport_notes(st: &BorgState, emergency: i32, turns: i32, n
 
     // Skip unknown grids if explored, or been on level for a while,
     // otherwise, consider ok
-    let n = count_scary(st, 100, turns, false, |st, x, y| {
+    let n = count_scary(st, 100, turns, CountUnknown::Skip, |st, x, y| {
         u32::from(st.cave.grid(loc { x: x, y: y }).feat) == FEAT_NONE
             && ((detect_wall(&st.update, loc { y: q_y, x: q_x })
                 && detect_wall(&st.update, loc { y: q_y, x: q_x + 1 })
                 && detect_wall(&st.update, loc { y: q_y + 1, x: q_x })
                 && detect_wall(&st.update, loc { y: q_y + 1, x: q_x + 1 }))
                 || borg_timer(&st.borg, st.borg.time.level) > 2000)
-    }, rng);
+    }, rng).scary;
 
     // Too much danger
     // in an emergency try with extra danger allowed
@@ -784,6 +853,17 @@ pub fn borg_escape(st: &mut BorgState, b_q: i32, rng: &mut dyn crate::rng::Draw)
 
     let rb = risky_boost;
 
+    macro_rules! unsampled_phase_safe {
+        () => {
+            !borg_escape_teleport_block::teleport_blocked(&st.borg, &st.items.items)
+                && unsampled_phase_allowed(&st.borg, &st.game, &st.log, || {
+                    count_scary(st, 10, 0, CountUnknown::Only, |st, x, y| {
+                        u32::from(st.cave.grid(loc { x, y }).feat) == FEAT_NONE
+                    }, rng).unknown
+                })
+        };
+    }
+
     // 1. really scary, I'm about to die
     // Try an emergency teleport, or phase door as last resort
     if st.borg.tr(BI_ISHEAVYSTUN) != 0
@@ -860,6 +940,7 @@ pub fn borg_escape(st: &mut BorgState, b_q: i32, rng: &mut dyn crate::rng::Draw)
         // emergency phase activation no concern for safety of landing zone.
         if st.borg.tr(BI_CDEPTH) != 0
             && (st.borg.tr(BI_CURHP) < st.borg.tr(BI_MAXHP) / 10 || b_q > avoid(&st.borg, 45, rb))
+            && unsampled_phase_safe!()
             && (borg_activate_item(st, st.act.tele_phase)
                 || borg_read_scroll(st, st.item_val.sv_scroll_phase_door))
         {
@@ -874,6 +955,7 @@ pub fn borg_escape(st: &mut BorgState, b_q: i32, rng: &mut dyn crate::rng::Draw)
         if st.borg.tr(BI_CDEPTH) != 0
             && st.borg.tr(BI_CLEVEL) < 10
             && st.borg.tr(BI_CURHP) < st.borg.tr(BI_MAXHP) / 10
+            && unsampled_phase_safe!()
             && (borg_spell_fail(st, PHASE_DOOR, 15) || borg_spell(st, PORTAL))
         {
             // Flee!
@@ -1351,6 +1433,34 @@ mod phase_policy_tests {
             assert!(!borg_safe_to_phase(&st, 99, 1, &mut rng));
             assert_eq!(rng.0, if cfg!(feature = "pborg-policy") && at_threshold { 200 } else { 20_000 });
         }
+    }
+
+    #[test]
+    fn unsampled_phase_reuses_only_a_current_sample_at_the_stricter_limit() {
+        crate::test_state::assert_frozen_setting("escape_phase_unknown_tolerance", PHASE_UNKNOWN_TOLERANCE);
+        if !cfg!(feature = "pborg-policy") {
+            return;
+        }
+
+        let mut st = crate::test_state::warrior_in_a_room();
+        st.borg.trait_[BI_CURHP as usize] = 50;
+        st.borg.trait_[BI_MAXHP as usize] = 100;
+        st.borg.phase_landing_sample.set(Some(PhaseLandingSample {
+            think: st.borg.time.now, at: st.borg.c, unknown: 26, tolerance: 25,
+        }));
+        let allowed = |st: &BorgState, sample| {
+            unsampled_phase_allowed(&st.borg, &st.game, &st.log, sample)
+        };
+        let reuses = || panic!("existing sample must be reused");
+        assert!(!allowed(&st, reuses));
+        st.borg.c.x += 1;
+        assert!(unsampled_phase_allowed(&st.borg, &st.game, &st.log, || 75));
+        assert!(!unsampled_phase_allowed(&st.borg, &st.game, &st.log, || 76));
+        st.borg.c.x -= 1;
+        st.borg.time.now += 1;
+        assert!(unsampled_phase_allowed(&st.borg, &st.game, &st.log, || 75));
+        st.borg.trait_[BI_CURHP as usize] = 49;
+        assert!(allowed(&st, reuses));
     }
 
     #[test]

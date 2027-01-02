@@ -32,6 +32,7 @@ pub(super) fn new_level(st: &mut BorgState) {
     // reset our need to see inviso clock
     b.need_see_invis = 0;
     b.phase_unseen_attack = None;
+    b.phase_landing_sample.set(None);
 
     // reset our 'shoot in the dark' flag
     st.fight_attack.successful_target = 0;

@@ -103,7 +103,7 @@ part's mutable borrow.
 - owns: nothing
 - writes: `st.borg.escapes`, `st.borg.goal`, `st.borg.time`, `st.borg.times_twitch`, `st.borg.trait_` (3 functions take the state mutably)
 - reads: `st.act`, `st.borg`, `st.cave`, `st.cmds`, `st.core`, `st.danger`, `st.game`, `st.item_val`, `st.items`, `st.kills`, `st.log`, `st.prepared`, `st.update`
-- records: `st.cmds`, `st.log`
+- records: `st.borg`, `st.cmds`, `st.log`
 - views: `Means`
 - game: game view, knowledge table
 - takes: the generator
