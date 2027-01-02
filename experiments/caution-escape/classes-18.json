@@ -1,0 +1,133 @@
+{
+  "zoo_commit": "5f7b61afa8296909daed12728cd33ecf633645b5",
+  "suite": "classes-18",
+  "turn_limit": 100000,
+  "starts": [
+    {
+      "seed": 1085222502,
+      "race": "Human",
+      "race_index": 0,
+      "class": "Warrior",
+      "class_index": 0
+    },
+    {
+      "seed": 1548306106,
+      "race": "Human",
+      "race_index": 0,
+      "class": "Mage",
+      "class_index": 1
+    },
+    {
+      "seed": 102023799,
+      "race": "Human",
+      "race_index": 0,
+      "class": "Druid",
+      "class_index": 2
+    },
+    {
+      "seed": 1569794094,
+      "race": "Human",
+      "race_index": 0,
+      "class": "Priest",
+      "class_index": 3
+    },
+    {
+      "seed": 300036923,
+      "race": "Human",
+      "race_index": 0,
+      "class": "Necromancer",
+      "class_index": 4
+    },
+    {
+      "seed": 766958386,
+      "race": "Human",
+      "race_index": 0,
+      "class": "Paladin",
+      "class_index": 5
+    },
+    {
+      "seed": 1502695781,
+      "race": "Human",
+      "race_index": 0,
+      "class": "Rogue",
+      "class_index": 6
+    },
+    {
+      "seed": 226104090,
+      "race": "Human",
+      "race_index": 0,
+      "class": "Ranger",
+      "class_index": 7
+    },
+    {
+      "seed": 1472012981,
+      "race": "Human",
+      "race_index": 0,
+      "class": "Blackguard",
+      "class_index": 8
+    },
+    {
+      "seed": 1019921749,
+      "race": "Half-Elf",
+      "race_index": 1,
+      "class": "Warrior",
+      "class_index": 0
+    },
+    {
+      "seed": 801785300,
+      "race": "Half-Elf",
+      "race_index": 1,
+      "class": "Mage",
+      "class_index": 1
+    },
+    {
+      "seed": 934061548,
+      "race": "Half-Elf",
+      "race_index": 1,
+      "class": "Druid",
+      "class_index": 2
+    },
+    {
+      "seed": 592068863,
+      "race": "Half-Elf",
+      "race_index": 1,
+      "class": "Priest",
+      "class_index": 3
+    },
+    {
+      "seed": 1574344917,
+      "race": "Half-Elf",
+      "race_index": 1,
+      "class": "Necromancer",
+      "class_index": 4
+    },
+    {
+      "seed": 661409606,
+      "race": "Half-Elf",
+      "race_index": 1,
+      "class": "Paladin",
+      "class_index": 5
+    },
+    {
+      "seed": 1381972077,
+      "race": "Half-Elf",
+      "race_index": 1,
+      "class": "Rogue",
+      "class_index": 6
+    },
+    {
+      "seed": 1739161339,
+      "race": "Half-Elf",
+      "race_index": 1,
+      "class": "Ranger",
+      "class_index": 7
+    },
+    {
+      "seed": 888896726,
+      "race": "Half-Elf",
+      "race_index": 1,
+      "class": "Blackguard",
+      "class_index": 8
+    }
+  ]
+}

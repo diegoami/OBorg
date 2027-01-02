@@ -161,7 +161,8 @@ extern "C" fn do_cmd_borg() {
     return out / "build/game/angband"
 
 
-def play(binary, root, pborg, oborg, class_index, *, arm=None, start=None):
+def play(binary, root, pborg, oborg, class_index, *, arm=None, start=None,
+         seed=SEED, race=RACE, turns=TURNS):
     root.mkdir()
     for name in ("user", "save", "archive", "panic", "scores"):
         (root / name).mkdir()
@@ -175,8 +176,8 @@ def play(binary, root, pborg, oborg, class_index, *, arm=None, start=None):
         command.append("-n")
         env["OBORG_PAIRED_START_SAVE"] = str(root / "start.save")
     command += [f"-d{name}={root / name}" for name in ("user", "save", "archive", "panic", "scores")]
-    command += ["--", "-seed", str(SEED), "-race", str(RACE), "-class", str(class_index),
-                "-turns", str(TURNS), "-menu-letters", "-exact-turns",
+    command += ["--", "-seed", str(seed), "-race", str(race), "-class", str(class_index),
+                "-turns", str(turns), "-menu-letters", "-exact-turns",
                 "-keylog", str(root / "keys.log"), "-msglog", str(root / "messages.log"),
                 "-statelog", str(root / "state.log"), "-summary", str(root / "summary.json")]
     if start is not None:
@@ -259,18 +260,20 @@ def compare_baseline(original_root, candidate_root, candidate):
     return {"oborg_commit": original["oborg_commit"], "classes": classes}
 
 
-def paired_class(name, class_info, templates, binary, out, receipts):
+def paired_class(name, class_info, templates, binary, out, receipts, *,
+                 seed=SEED, race=RACE, turns=TURNS, case=None):
     pborg, oborg = templates
-    root = out / name
+    root = out / (case or name)
     root.mkdir()
     index = class_info["class_index"]
-    start = play(binary, root / "birth", pborg, oborg, index)
+    start_options = {"seed": seed, "race": race, "turns": turns}
+    start = play(binary, root / "birth", pborg, oborg, index, **start_options)
     start_sha = sha(start)
     runs = {}
     repeat_sha256 = {}
     for arm in ("pborg", "oborg"):
         primary, repeat = [play(binary, root / f"{arm}-{i}", pborg, oborg, index,
-                                arm=arm, start=start) for i in (1, 2)]
+                                arm=arm, start=start, **start_options) for i in (1, 2)]
         summaries = [json.loads((run / "summary.json").read_text()) for run in (primary, repeat)]
         for summary in summaries:
             summary.pop("wall_seconds")
@@ -280,6 +283,10 @@ def paired_class(name, class_info, templates, binary, out, receipts):
         summary = summaries[0]
         if not summary["loaded"] or summary["stop_reason"] not in ("turns", "death"):
             raise ValueError(f"{name}/{arm}: unexpected start/stop: {summary['stop_reason']}")
+        if (summary["seed"], summary["race_idx"], summary["class_idx"]) != (seed, race, index):
+            raise ValueError(f"{root}/{arm}: incorrect assigned birth")
+        if not summary["exact_turns"] or (summary["stop_reason"] == "turns" and summary["game_turns"] != turns):
+            raise ValueError(f"{root}/{arm}: exact cap mismatch")
         if sha(start) != start_sha:
             raise ValueError(f"{name}: starting save changed")
         if arm == "pborg":
@@ -301,7 +308,7 @@ def paired_class(name, class_info, templates, binary, out, receipts):
         "pre_borg_state": pstart,
         "first_difference": {stream: first_difference(p / stream, o / stream) for stream in STREAMS},
         "repeat_sha256": repeat_sha256,
-        "arms": {arm: {k: summary[k] for k in ("game_turns", "keys", "max_depth", "stop_reason")}
+        "arms": {arm: {k: summary[k] for k in ("game_turns", "keys", "max_clevel", "max_depth", "stop_reason")}
                  for arm, (_, summary, _) in runs.items()},
     }
 
@@ -313,12 +320,15 @@ def main():
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--oborg-candidate",
                         help="local commit to compare with the staged PBorg policy enabled")
+    parser.add_argument("--assigned-starts", type=Path, help="frozen Zoo suite with assigned player starts")
     parser.add_argument("--baseline-run", type=Path,
                         help="raw runs for the committed shared-engine baseline")
     parser.add_argument("--write-settings", action="store_true", help="replace the committed snapshot after verification")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
+    if args.assigned_starts and (args.baseline_run or not args.oborg_candidate):
+        parser.error("--assigned-starts needs a candidate and has a separate baseline")
     if args.oborg_candidate and args.write_settings:
         parser.error("--write-settings is only for the pinned baseline")
     oborg_pin = OBORG_PIN
@@ -349,6 +359,31 @@ def main():
         raise ValueError("resolved settings differ from the committed snapshot")
     binary = build(pborg, oborg, out, args.jobs, features)
     classes = sorted(frozen["classes"].items(), key=lambda item: item[1]["class_index"])
+    if args.assigned_starts:
+        suite = json.loads(args.assigned_starts.read_text())
+        def assigned(start):
+            name = start["class"].lower()
+            case = str(start["seed"])
+            try:
+                result = paired_class(name, start, (pborg, oborg), binary, out, receipts,
+                                      seed=start["seed"], race=start["race_index"],
+                                      turns=suite["turn_limit"], case=case)
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                result = {"error": str(error)}
+            return case, {"start": start, **result}
+
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            cases = dict(pool.map(assigned, suite["starts"]))
+        report = {"suite": suite, "oborg_commit": oborg_pin, "oborg_features": features,
+                  "pborg_commit": PBORG_PIN, "angband_commit": ANGBAND_PIN,
+                  "angband_tree": upstream["tree"], "executable_sha256": sha(binary),
+                  "settings_sha256": sha(settings), "cases": cases}
+        write_json(out / "zoo-report.json", report)
+        print((out / "zoo-report.json").read_text())
+        if any("error" in row for row in cases.values()):
+            raise SystemExit("Some paired Zoo cases failed")
+        return
+
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results = dict(zip((name for name, _ in classes), pool.map(
             lambda item: paired_class(*item, (pborg, oborg), binary, out, receipts), classes),
