@@ -125,7 +125,7 @@ borrow, a name defined in several places or called another way).
 | borg_escape.rs | `borg_caution_teleport_notes` | `st.borg`, `st.cave`, `st.core`, `st.game`, `st.update` | `count_scary` |  |
 | borg_escape.rs | `borg_dimension_door` | `st.borg`, `st.cave`, `st.cmds`, `st.danger`, `st.game` | `(a view: Me::of, Means::of, Kit)`, `Means::of`, `borg_danger`, `borg_spell`, `borg_target`, `region` |  |
 | borg_escape.rs | `borg_recall` | `st.act`, `st.borg`, `st.cmds`, `st.item_val`, `st.kills`, `st.log`, `st.prepared` | `borg_activate_item`, `borg_read_scroll`, `borg_spell_fail`, `borg_zap_rod` |  |
-| borg_escape.rs | `borg_safe_to_phase` | `st.borg`, `st.cave`, `st.items`, `st.log` | `count_scary` |  |
+| borg_escape.rs | `borg_safe_to_phase` | `st.borg`, `st.cave`, `st.game`, `st.items`, `st.log` | `count_scary` |  |
 | borg_escape.rs | `borg_shadow_shift` | `st.borg` | `borg_spell_fail` |  |
 | borg_escape.rs | `borg_surrounded` |  | `Notes::flush`, `borg_surrounded_notes` |  |
 | borg_escape.rs | `borg_teleport_off_level` | `st.act`, `st.borg`, `st.item_val` | `borg_activate_item`, `borg_read_scroll` |  |
