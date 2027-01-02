@@ -390,6 +390,13 @@ pub(super) fn handle_late_messages(st: &mut BorgState, hit_dist: i32, rng: &mut 
                 // Handle "xxx screams in pain."
                 locate(st, args(what), c, 20, i, 4, rng);
             } else if msg.starts_with(b"HIT_BY:") || msg.starts_with(b"MISS_BY:") {
+                if cfg!(feature = "pborg-policy") {
+                    crate::borg_escape::borg_escape_phase::remember_unseen_melee(
+                        &mut st.borg,
+                        args(what),
+                        st.game.turn,
+                    );
+                }
                 // Handle "xxx hits you." / "xxx misses you."
                 locate(st, args(what), c, hit_dist, i, 4, rng);
             } else if msg.starts_with(b"STATE_SLEEP:") {

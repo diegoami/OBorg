@@ -46,6 +46,7 @@ use crate::headers::list_terrain_h::{FEAT_LAVA, FEAT_LESS, FEAT_NONE};
 use crate::headers::z_type_h::loc;
 use crate::state::BorgState;
 
+pub(crate) mod borg_escape_phase;
 pub(crate) mod borg_escape_teleport_block;
 
 const CLASS_WARRIOR: i32 = 0;
