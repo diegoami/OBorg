@@ -91,3 +91,163 @@ mod tests {
         assert_eq!(adjacent_foes(&borg, &kills, 110), (false, false));
     }
 }
+
+const DAMAGE_WINDOW_TURNS: i32 = 30;
+
+#[derive(Clone, Debug, Default)]
+pub(crate) struct DamageWatch {
+    turn: i32,
+    depth: i32,
+    hp: i32,
+    potion_heal: i32,
+    device_heal: i32,
+    losses: Vec<(i32, i32)>,
+}
+
+impl DamageWatch {
+    /// Record the damage seen since the prior dungeon think, allowing for healing.
+    pub(crate) fn observe(&mut self, now: i32, depth: i32, hp: i32, max_hp: i32) {
+        let same_episode = self.turn > 0
+            && depth == self.depth
+            && now >= self.turn
+            && now - self.turn <= DAMAGE_WINDOW_TURNS;
+        if !same_episode {
+            self.losses.clear();
+        } else if now > self.turn {
+            let expected = (self.hp + self.potion_heal + self.device_heal).min(max_hp);
+            self.losses.push((now, (expected - hp).max(0)));
+        }
+        self.losses
+            .retain(|&(turn, _)| now - turn <= DAMAGE_WINDOW_TURNS);
+        if now > self.turn || !same_episode {
+            self.potion_heal = 0;
+            self.device_heal = 0;
+        }
+        self.turn = now;
+        self.depth = depth;
+        self.hp = hp;
+    }
+
+    pub(crate) fn expect_heal(&mut self, hp: i32, device: bool) {
+        if device {
+            self.device_heal += hp;
+        } else {
+            self.potion_heal += hp;
+        }
+    }
+
+    pub(crate) fn observe_message(&mut self, msg: &[u8]) {
+        if matches!(
+            msg,
+            b"You failed to use the staff properly."
+                | b"You failed to zap the rod properly."
+                | b"That rod is still charging."
+        ) || msg.ends_with(b"has no charges left.")
+        {
+            self.device_heal = 0;
+        }
+    }
+
+    // The Phase Door verdict takes the maximum of this and known damage.
+    #[allow(dead_code)]
+    pub(super) fn peak(&self) -> i32 {
+        self.losses.iter().map(|&(_, loss)| loss).max().unwrap_or(0)
+    }
+}
+
+/// HEAL_HP uses the greater of its base and percentage of missing HP.
+pub(crate) fn record_expected_heal(
+    borg: &Borg,
+    commands: &crate::borg_execute::CommandLog,
+    items: &crate::borg_item_val::ItemValState,
+    tval: u32,
+    sval: i32,
+) {
+    use crate::borg_execute::{borg_record, Record};
+    use crate::borg_headers::borg_trait_h::{BI_CURHP, BI_MAXHP};
+    use crate::headers::list_tvals_h::{TV_POTION, TV_ROD, TV_STAFF};
+
+    if !cfg!(feature = "pborg-policy") {
+        return;
+    }
+    let heal = match tval {
+        TV_POTION => [
+            (items.sv_potion_cure_light, 20, 0),
+            (items.sv_potion_cure_serious, 40, 0),
+            (items.sv_potion_cure_critical, 60, 0),
+            (items.sv_potion_healing, 300, 35),
+            (items.sv_potion_star_healing, 1200, 0),
+            (items.sv_potion_life, 5000, 0),
+        ]
+        .into_iter()
+        .find(|&(subtype, _, _)| subtype == sval),
+        TV_STAFF => [
+            (items.sv_staff_cure_light, 20, 0),
+            (items.sv_staff_healing, 300, 35),
+            (items.sv_staff_holiness, 50, 0),
+        ]
+        .into_iter()
+        .find(|&(subtype, _, _)| subtype == sval),
+        TV_ROD if sval == items.sv_rod_healing => Some((sval, 500, 0)),
+        _ => None,
+    };
+    if let Some((_, base, percent)) = heal {
+        let missing = (borg.tr(BI_MAXHP) - borg.tr(BI_CURHP)).max(0);
+        let hp = base.max(missing * percent / 100).min(missing);
+        borg_record(
+            commands,
+            Record::PhaseExpectedHeal {
+                hp,
+                device: tval != TV_POTION,
+            },
+        );
+    }
+}
+
+#[cfg(test)]
+mod damage_tests {
+    use super::*;
+    use crate::borg_headers::borg_trait_h::{BI_CURHP, BI_MAXHP};
+    use crate::test_state::{carry, warrior_in_a_room};
+    use crate::test_tables::{KIND_CLW, SV_POTION_CLW};
+
+    #[test]
+    fn lost_hp_counts_applied_healing_and_expires_at_the_donor_boundary() {
+        crate::test_state::assert_frozen_setting("blind_damage_window", DAMAGE_WINDOW_TURNS);
+        if !cfg!(feature = "pborg-policy") {
+            return;
+        }
+        let mut st = warrior_in_a_room();
+        st.item_val.sv_potion_cure_light = i32::from(SV_POTION_CLW);
+        carry(&mut st, 0, KIND_CLW, 1, "a Potion of Cure Light Wounds");
+        st.borg.trait_[BI_CURHP as usize] = 45;
+        st.borg.trait_[BI_MAXHP as usize] = 80;
+        st.borg.phase_damage_watch.observe(100, 2, 45, 80);
+        assert!(crate::borg_item_use::borg_quaff_potion(
+            &st,
+            i32::from(SV_POTION_CLW)
+        ));
+        crate::borg_execute::apply_records(&mut st);
+        let watch = &mut st.borg.phase_damage_watch;
+        watch.observe(100, 2, 45, 80);
+        watch.observe(110, 2, 49, 80);
+        assert_eq!(watch.peak(), 16);
+        watch.observe(140, 2, 49, 80);
+        assert_eq!(watch.peak(), 16);
+        watch.observe(141, 2, 49, 80);
+        assert_eq!(watch.peak(), 0);
+    }
+
+    #[test]
+    fn rejected_devices_leave_potion_credit_and_level_changes_clear_losses() {
+        let mut watch = DamageWatch::default();
+        watch.observe(100, 2, 20, 50);
+        watch.expect_heal(10, false);
+        watch.expect_heal(20, true);
+        watch.observe_message(b"You failed to use the staff properly.");
+        watch.observe(110, 2, 17, 50);
+        assert_eq!(watch.peak(), 13);
+        watch.observe(120, 3, 10, 50);
+        assert_eq!(watch.peak(), 0);
+    }
+}

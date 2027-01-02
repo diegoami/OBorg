@@ -75,6 +75,10 @@ pub(super) fn borg_parse_aux(st: &mut BorgState, msg: &[u8], len: i32) {
         || st.game.square(st.borg.c).no_teleport, &st.log,
     );
 
+    if cfg!(feature = "pborg-policy") {
+        st.borg.phase_damage_watch.observe_message(msg);
+    }
+
     // Notice death
     if prefix(msg, b"You die.") {
         // Abort (unless cheating)

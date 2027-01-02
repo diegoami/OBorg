@@ -376,6 +376,8 @@ pub enum Record {
     /// A spell was cast: its count of attempts rises
     /// (`borg_magics[spell].times++`).
     SpellCast(usize),
+    /// Expected recovery from a known healing item at the current HP.
+    PhaseExpectedHeal { hp: i32, device: bool },
     /// No resting to recoup mana for a while after a preparation
     /// (`borg.no_rest_prep = turns`).
     NoRestPrep(i32),
@@ -593,6 +595,7 @@ fn write_record(st: &mut BorgState, record: Record) {
             st.glyph.track.y[n] = at.y;
             st.glyph.track.num += 1;
         }
+        Record::PhaseExpectedHeal { hp, device } => st.borg.phase_damage_watch.expect_heal(hp, device),
         Record::LastQuaff(turn) => st.item_use.when_last_quaff = turn,
         Record::ShiftedPanel(turn) => st.borg.when_shift_panel = turn,
         Record::PanelFound => st.borg.need_shift_panel = false,

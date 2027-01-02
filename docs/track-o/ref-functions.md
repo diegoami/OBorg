@@ -344,7 +344,7 @@ borrow, a name defined in several places or called another way).
 | borg_item_use.rs | `borg_eat` | `st.cmds`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
 | borg_item_use.rs | `borg_eat_food_any` | `st.borg`, `st.item_val`, `st.items` | `borg_eat`, `borg_quaff_potion` |  |
 | borg_item_use.rs | `borg_quaff_crit` | `st.borg`, `st.cmds`, `st.item_use`, `st.item_val` | `borg_quaff_potion` |  |
-| borg_item_use.rs | `borg_quaff_potion` | `st.borg`, `st.cmds`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
+| borg_item_use.rs | `borg_quaff_potion` | `st.borg`, `st.cmds`, `st.item_val`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
 | borg_item_use.rs | `borg_read_scroll` | `st.borg`, `st.cmds`, `st.game`, `st.item_val`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
 | borg_item_use.rs | `borg_recharging` | `st.act`, `st.borg`, `st.cmds`, `st.item_val`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of`, `borg_activate_item`, `borg_read_scroll`, `borg_spell_fail` |  |
 | borg_item_use.rs | `borg_use_staff` | `st.borg`, `st.cmds`, `st.item_val`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |

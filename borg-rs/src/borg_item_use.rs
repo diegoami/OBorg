@@ -172,6 +172,9 @@ pub fn borg_quaff_potion(st: &BorgState, sval: i32) -> bool {
 
     /* Perform the action */
     borg_execute(&st.cmds, Command::Quaff(Slot(i)));
+    crate::borg_escape::borg_escape_phase::record_expected_heal(
+        &st.borg, &st.cmds, &st.item_val, TV_POTION, sval,
+    );
 
     /* Clear "shop" goals. Inventory changed so goals need to be redone. */
     borg_record(&st.cmds, Record::Goal(GoalChange::ClearShop));
@@ -506,6 +509,9 @@ pub fn borg_zap_rod(st: &BorgState, sval: i32) -> bool {
 
     /* Perform the action */
     borg_execute(&st.cmds, Command::Zap(Slot(i)));
+    crate::borg_escape::borg_escape_phase::record_expected_heal(
+        &st.borg, &st.cmds, &st.item_val, TV_ROD, sval,
+    );
 
     /* Success */
     true
@@ -539,6 +545,9 @@ pub fn borg_use_staff(st: &BorgState, sval: i32) -> bool {
 
     /* Perform the action */
     borg_execute(&st.cmds, Command::Use(Slot(i)));
+    crate::borg_escape::borg_escape_phase::record_expected_heal(
+        &st.borg, &st.cmds, &st.item_val, TV_STAFF, sval,
+    );
 
     /* Success */
     true
@@ -624,6 +633,9 @@ pub fn borg_use_staff_fail(st: &BorgState, sval: i32) -> bool {
 
     /* Perform the action */
     borg_execute(&st.cmds, Command::Use(Slot(i)));
+    crate::borg_escape::borg_escape_phase::record_expected_heal(
+        &st.borg, &st.cmds, &st.item_val, TV_STAFF, sval,
+    );
 
     /* Success */
     true
