@@ -155,6 +155,7 @@ pub struct ItemValState {
     pub sv_staff_destruction: i32,
     pub sv_staff_speed: i32,
     pub sv_staff_healing: i32,
+    pub sv_staff_cure_light: i32,
     pub sv_staff_the_magi: i32,
     pub sv_staff_power: i32,
     pub sv_staff_curing: i32,
@@ -395,6 +396,9 @@ pub fn borg_init_item_val(st: &mut BorgState) {
     st.item_val.sv_staff_destruction = borg_lookup_sval_fail(st, tval, "*Destruction*");
     st.item_val.sv_staff_speed = borg_lookup_sval_fail(st, tval, "Speed");
     st.item_val.sv_staff_healing = borg_lookup_sval_fail(st, tval, "Healing");
+    if cfg!(feature = "pborg-policy") {
+        st.item_val.sv_staff_cure_light = borg_lookup_sval_fail(st, tval, "Cure Light Wounds");
+    }
     st.item_val.sv_staff_the_magi = borg_lookup_sval_fail(st, tval, "the Magi");
     st.item_val.sv_staff_power = borg_lookup_sval_fail(st, tval, "Power");
     st.item_val.sv_staff_holiness = borg_lookup_sval_fail(st, tval, "Holiness");

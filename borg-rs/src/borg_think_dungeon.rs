@@ -209,6 +209,12 @@ fn check_light_for_doors(st: &BorgState) -> bool {
 /// then takes a nap to recover from damage, but gets yanked
 /// back to town before he can collect his reward.
 pub fn borg_think_dungeon(st: &mut BorgState, rng: &mut dyn crate::rng::Draw, screen: &mut dyn crate::screen::Screen) -> bool {
+    if cfg!(feature = "pborg-policy") {
+        let hp = st.borg.tr(crate::borg_headers::borg_trait_h::BI_CURHP);
+        let max_hp = st.borg.tr(crate::borg_headers::borg_trait_h::BI_MAXHP);
+        let depth = st.borg.tr(crate::borg_headers::borg_trait_h::BI_CDEPTH);
+        st.borg.phase_damage_watch.observe(st.game.turn, depth, hp, max_hp);
+    }
     for check in DUNGEON_CHECKS {
         if check.run.call(st, rng, screen) {
             return true;
