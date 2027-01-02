@@ -673,6 +673,13 @@ pub fn borg_spell_legal_fail_as(game: &crate::game_view::LiveGame, magic: &crate
 
 /// Attempt to cast a spell (`borg_spell`)
 pub fn borg_spell(st: &BorgState, spell: borg_spells) -> bool {
+    if matches!(spell, PHASE_DOOR | TELEPORT_SELF | TELEPORT_LEVEL | PORTAL | SHADOW_SHIFT | DIMENSION_DOOR)
+        && crate::borg_escape::borg_escape_teleport_block::teleport_blocked(&st.borg, &st.items.items)
+    {
+        return false;
+    }
+
+
     let spell_num = borg_get_spell_number(&st.game, &st.magic, spell);
     if spell_num < 0 {
         return false;

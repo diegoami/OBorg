@@ -133,6 +133,32 @@ mod tests {
     use crate::test_tables::KIND_RATION;
 
     #[test]
+    fn curse_blocks_the_phase_scroll_but_leaves_recall_available() {
+        use crate::borg_execute::Command;
+        use crate::borg_types::Slot;
+        use crate::test_tables::{KIND_PHASE, KIND_RECALL, SV_SCROLL_PHASE, SV_SCROLL_RECALL};
+
+        let mut st = warrior_in_a_room();
+        st.item_val.sv_scroll_phase_door = i32::from(SV_SCROLL_PHASE);
+        st.item_val.sv_scroll_word_of_recall = i32::from(SV_SCROLL_RECALL);
+        carry(&mut st, 0, KIND_PHASE, 1, "a Scroll of Phase Door");
+        carry(&mut st, 1, KIND_RECALL, 1, "a Scroll of Word of Recall");
+        st.borg.trait_[BI_CRSNOTEL as usize] = 1;
+
+        let read = crate::borg_item_use::borg_read_scroll;
+        assert_eq!(
+            read(&st, i32::from(SV_SCROLL_PHASE)),
+            !cfg!(feature = "pborg-policy")
+        );
+        assert!(read(&st, i32::from(SV_SCROLL_RECALL)));
+        assert_eq!(
+            st.cmds.recorded().contains(&Command::Read(Slot(0))),
+            !cfg!(feature = "pborg-policy")
+        );
+        assert!(st.cmds.recorded().contains(&Command::Read(Slot(1))));
+    }
+
+    #[test]
     fn named_block_tracks_only_its_worn_item_and_ignores_rune_learning() {
         let mut st = warrior_in_a_room();
         let first = inven_wield() as usize;
