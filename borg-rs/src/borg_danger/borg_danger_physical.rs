@@ -71,7 +71,7 @@ pub(super) fn borg_danger_physical(
                 // combat like the plague.  10d2 is common but take any very
                 // low sides and high dice count as dangerous
                 if d_side < 3 && d_dice > 5 {
-                    n += 400;
+                    n += me.fear(400);
                 }
                 power = 60;
                 if half {
@@ -89,7 +89,7 @@ pub(super) fn borg_danger_physical(
                     break 'b;
                 }
                 // Add fear for the effect
-                z += 10;
+                z += me.fear(10);
                 if half {
                     z /= 2;
                 }
@@ -102,7 +102,7 @@ pub(super) fn borg_danger_physical(
                     break 'b;
                 }
                 // Add fear for the effect
-                z += 500;
+                z += me.fear(500);
                 if half {
                     z /= 2;
                 }
@@ -111,7 +111,7 @@ pub(super) fn borg_danger_physical(
             MONBLOW_DRAIN_CHARGES => {
                 z = d_dice * d_side;
                 // Add fear for the effect
-                z += 20;
+                z += me.fear(20);
                 power = 15;
                 if half {
                     z /= 2;
@@ -122,7 +122,7 @@ pub(super) fn borg_danger_physical(
                 z = d_dice * d_side;
                 // if in town and low level avoid them stupid urchins
                 if me.borg.tr(BI_CLEVEL) < 5 {
-                    z += 50;
+                    z += me.fear(50);
                 }
                 power = 5;
                 if 100 <= crate::knowledge::adj_dex_safe(me.borg.tr(BI_DEX_INDEX) as usize)
@@ -137,7 +137,7 @@ pub(super) fn borg_danger_physical(
                     break 'b;
                 }
                 // Add fear for the effect
-                z += 5;
+                z += me.fear(5);
                 if half {
                     z /= 2;
                 }
@@ -152,7 +152,7 @@ pub(super) fn borg_danger_physical(
                     break 'b;
                 }
                 // Add fear for the effect
-                z += 5;
+                z += me.fear(5);
                 if half {
                     z /= 2;
                 }
@@ -165,7 +165,7 @@ pub(super) fn borg_danger_physical(
                     break 'b;
                 }
                 // Add fear for the effect
-                z += 5;
+                z += me.fear(5);
                 if half {
                     z /= 2;
                 }
@@ -182,7 +182,7 @@ pub(super) fn borg_danger_physical(
                     break 'b;
                 }
                 // Add fear for the effect
-                z += 5;
+                z += me.fear(5);
                 if half {
                     z /= 2;
                 }
@@ -203,7 +203,7 @@ pub(super) fn borg_danger_physical(
                     z = z * 4 / 3;
                 }
                 // Add fear for the effect
-                z += 200; // We don't want our armour corroded.
+                z += me.fear(200); // We don't want our armour corroded.
                 if half {
                     z /= 2;
                 }
@@ -284,9 +284,9 @@ pub(super) fn borg_danger_physical(
                     break 'b;
                 }
                 // Add fear for the effect
-                z += 10;
+                z += me.fear(10);
                 if me.borg.tr(BI_CLASS) == CLASS_MAGE {
-                    z += 75;
+                    z += me.fear(75);
                 }
                 if half {
                     z /= 2;
@@ -300,9 +300,9 @@ pub(super) fn borg_danger_physical(
                     break 'b;
                 }
                 // Add fear for the effect
-                z += 200;
+                z += me.fear(200);
                 if me.borg.tr(BI_CLASS) == CLASS_MAGE {
-                    z += 200;
+                    z += me.fear(200);
                 }
                 if half {
                     z /= 2;
@@ -328,7 +328,7 @@ pub(super) fn borg_danger_physical(
                 if me.borg.tr(BI_FRACT) != 0 {
                     break 'b;
                 }
-                z += 200;
+                z += me.fear(200);
                 if half {
                     z /= 2;
                 }
@@ -351,10 +351,10 @@ pub(super) fn borg_danger_physical(
                 if borg_spell_legal_as(&game, &magic, me, UNHOLY_REPRIEVE) {
                     break 'b;
                 }
-                z += 150;
+                z += me.fear(150);
                 // extra scary to have str drain below 10
                 if me.borg.tr(BI_CSTR) < 10 {
-                    z += 100;
+                    z += me.fear(100);
                 }
                 if half {
                     z /= 2;
@@ -375,10 +375,10 @@ pub(super) fn borg_danger_physical(
                 if borg_spell_legal_as(&game, &magic, me, REVITALIZE) {
                     break 'b;
                 }
-                z += 150;
+                z += me.fear(150);
                 // extra scary to have drain below 10
                 if me.borg.tr(BI_CDEX) < 10 {
-                    z += 100;
+                    z += me.fear(100);
                 }
                 if half {
                     z /= 2;
@@ -403,11 +403,11 @@ pub(super) fn borg_danger_physical(
                     break 'b;
                 }
                 // Add fear for the effect
-                z += 150;
+                z += me.fear(150);
                 // extra scary to have con drain below 8
                 /* the stock Borg tests strength here (0107) */
                 if me.borg.tr(if cfg!(feature = "vanilla-angband") { BI_CSTR } else { BI_CCON }) < 8 {
-                    z += 100;
+                    z += me.fear(100);
                 }
                 if half {
                     z /= 2;
@@ -431,10 +431,10 @@ pub(super) fn borg_danger_physical(
                 if borg_spell_legal_as(&game, &magic, me, UNHOLY_REPRIEVE) {
                     break 'b;
                 }
-                z += 150;
+                z += me.fear(150);
                 // extra scary for spell caster
                 if borg_spell_stat(&game) == STAT_INT as i32 {
-                    z += 50;
+                    z += me.fear(50);
                 }
                 if half {
                     z /= 2;
@@ -455,10 +455,10 @@ pub(super) fn borg_danger_physical(
                 if borg_spell_legal_as(&game, &magic, me, REVITALIZE) {
                     break 'b;
                 }
-                z += 150;
+                z += me.fear(150);
                 // extra scary for pray'er
                 if borg_spell_stat(&game) == STAT_WIS as i32 {
-                    z += 50;
+                    z += me.fear(50);
                 }
                 if half {
                     z /= 2;
@@ -476,7 +476,7 @@ pub(super) fn borg_danger_physical(
                 z -= z * i32::from(if ac < 150 { ac } else { 150 }) / 250;
                 power = 60;
                 // Add fear for the effect
-                z += 150;
+                z += me.fear(150);
                 if half {
                     z /= 2;
                 }
@@ -505,7 +505,7 @@ pub(super) fn borg_danger_physical(
                     break 'b;
                 }
                 // Add fear for the effect
-                z += fear;
+                z += me.fear(fear);
                 if half {
                     z /= 2;
                 }
@@ -514,7 +514,7 @@ pub(super) fn borg_danger_physical(
             MONBLOW_HALLU => {
                 z = d_dice * d_side;
                 // Add fear for the effect
-                z += 250;
+                z += me.fear(250);
                 if half {
                     z /= 2;
                 }

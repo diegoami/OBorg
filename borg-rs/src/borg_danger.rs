@@ -148,6 +148,7 @@ pub(crate) struct Me<'a> {
     pub trait_swap: &'a TraitSwapState,
     /// The home counts (`borg_notice_home`).
     pub home: &'a crate::borg_home_notice::HomeState,
+    damage_only: bool,
 }
 
 impl<'a> Me<'a> {
@@ -159,6 +160,7 @@ impl<'a> Me<'a> {
             items: &st.items.items,
             trait_swap: &st.trait_swap,
             home: &st.home,
+            damage_only: false,
         }
     }
 
@@ -170,7 +172,18 @@ impl<'a> Me<'a> {
         trait_swap: &'a TraitSwapState,
         home: &'a crate::borg_home_notice::HomeState,
     ) -> Self {
-        Me { borg, traits, tp_other: &NO_TP_OTHER, items, trait_swap, home }
+        Me { borg, traits, tp_other: &NO_TP_OTHER, items, trait_swap, home, damage_only: false }
+    }
+
+
+    /// PBorg's Phase Door estimate uses HP damage without fear prices.
+    #[allow(dead_code)]
+    pub(crate) fn for_hp_loss(self) -> Self {
+        Self { damage_only: true, ..self }
+    }
+
+    fn fear(&self, price: i32) -> i32 {
+        if self.damage_only { 0 } else { price }
     }
 
     /// The same records with other trait flags (a score's assumption).
@@ -359,6 +372,42 @@ mod engine_free_tests {
         assert_eq!(danger!(st, 1), 200);
         st.kills.kills[near].pos.x = 52;
         assert_eq!(danger!(st, 1), 0);
+    }
+
+    #[test]
+    fn hp_loss_ignores_fear_maps_status_prices_and_friends_but_keeps_blows() {
+        use super::{borg_danger_as, Me};
+
+        let mut st = noticed_warrior();
+        add_monster(&mut st, crate::borg_types::RaceIdx(FLOATING_EYE), 51, 30, 11, true);
+        let at = st.borg.c;
+        st.danger.fear_region[(at.y / 11) as usize][(at.x / 11) as usize] = 50;
+        st.danger.fear_monsters[at.y as usize][at.x as usize] = 30;
+        assert_eq!(danger!(st, 1), 280);
+        assert_eq!(borg_danger_as(&st, &Me::of(&st).for_hp_loss(), at, 1, true, true), 0);
+
+        add_monster(&mut st, crate::borg_types::RaceIdx(BULLROARER_THE_HOBBIT), 50, 31, 60, true);
+        assert_eq!(danger!(st, 1), 368);
+        assert_eq!(borg_danger_as(&st, &Me::of(&st).for_hp_loss(), at, 1, true, true), 32);
+    }
+
+    #[test]
+    fn hp_loss_keeps_the_damage_of_a_spell_with_a_separate_status_price() {
+        use super::{borg_danger_spell::borg_danger_spell, Me, SpellFlags};
+        use crate::borg_headers::borg_trait_h::BI_SAV;
+        use crate::headers::list_mon_spells_h::RSF_BRAIN_SMASH;
+
+        let mut st = noticed_warrior();
+        st.borg.trait_[BI_SAV as usize] = 0;
+        let slot = add_monster(&mut st, crate::borg_types::RaceIdx(GRIP), 51, 30, 25, true);
+        st.kills.kills[slot].ranged_attack = 1;
+        st.kills.kills[slot].spell[0] = RSF_BRAIN_SMASH as u8;
+        let kill = &st.kills.kills[slot];
+        let estimate = |me: Me<'_>| {
+            borg_danger_spell(&st.cave, &st.glyph, &me, kill, SpellFlags::read(&me), st.borg.c, 1, true)
+        };
+        assert_eq!(estimate(Me::of(&st)), 296);
+        assert_eq!(estimate(Me::of(&st).for_hp_loss()), 96);
     }
 
     #[test]
