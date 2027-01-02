@@ -24,8 +24,12 @@ struct StairLabel {
     steps: i32,
 }
 
-fn stair_grid_index(grid: loc) -> usize {
-    (grid.y * AUTO_MAX_X + grid.x) as usize
+struct StairGridIndex(usize);
+
+impl From<loc> for StairGridIndex {
+    fn from(grid: loc) -> Self {
+        Self((grid.y * AUTO_MAX_X + grid.x) as usize)
+    }
 }
 
 /// The straight-line number of king moves is a lower bound on both the
@@ -58,7 +62,7 @@ fn least_cost_stair_path(
         cost: 0,
         steps: 0,
     }];
-    arrivals[stair_grid_index(start)].push(0);
+    arrivals[StairGridIndex::from(start).0].push(0);
     let initial_moves = stair_moves_lower_bound(start, stairs);
     let mut queue = BinaryHeap::from([Reverse((
         100 * initial_moves as u64,
@@ -71,7 +75,7 @@ fn least_cost_stair_path(
         let StairLabel {
             grid, cost, steps, ..
         } = labels[id];
-        if !arrivals[stair_grid_index(grid)].contains(&id) {
+        if !arrivals[StairGridIndex::from(grid).0].contains(&id) {
             continue;
         }
         if stairs.contains(&grid) {
@@ -90,7 +94,7 @@ fn least_cost_stair_path(
             if !(1..AUTO_MAX_X - 1).contains(&next.x) || !(1..AUTO_MAX_Y - 1).contains(&next.y) {
                 continue;
             }
-            let index = stair_grid_index(next);
+            let index = StairGridIndex::from(next).0;
             let next_steps = steps + 1;
             let remaining = stair_moves_lower_bound(next, stairs);
             if next_steps + remaining > depth {
