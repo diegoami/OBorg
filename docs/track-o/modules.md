@@ -405,7 +405,7 @@ part's mutable borrow.
 
 - owns: `st.magic`
 - writes: `st.init.init_failure`, `st.magic`, `st.magic.magics`, `st.magic.ratings` (4 functions take the state mutably)
-- reads: `st.borg`, `st.cmds`, `st.game`, `st.init`, `st.log`, `st.magic`
+- reads: `st.borg`, `st.cmds`, `st.game`, `st.init`, `st.items`, `st.log`, `st.magic`
 - records: `st.cmds`, `st.log`
 - views: `Kit`, `Me`, `Means`
 - lends the state to: `borg_trait.rs`, `regress.rs`

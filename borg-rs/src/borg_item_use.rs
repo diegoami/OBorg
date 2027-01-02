@@ -209,6 +209,15 @@ pub fn borg_quaff_unknown(st: &BorgState) -> bool {
 
 /// Attempt to read the given scroll (by sval).
 pub fn borg_read_scroll(st: &BorgState, sval: i32) -> bool {
+
+    let teleport_scrolls = [st.item_val.sv_scroll_phase_door, st.item_val.sv_scroll_teleport,
+                            st.item_val.sv_scroll_teleport_level];
+    if teleport_scrolls.contains(&sval)
+        && crate::borg_escape::borg_escape_teleport_block::teleport_blocked(&st.borg, &st.items.items)
+    {
+        return false;
+    }
+
     /* Dark */
     if st.game.no_light() {
         return false;
@@ -504,6 +513,13 @@ pub fn borg_zap_rod(st: &BorgState, sval: i32) -> bool {
 
 /// Attempt to use the given (charged) staff (by sval).
 pub fn borg_use_staff(st: &BorgState, sval: i32) -> bool {
+
+    if sval == st.item_val.sv_staff_teleportation
+        && crate::borg_escape::borg_escape_teleport_block::teleport_blocked(&st.borg, &st.items.items)
+    {
+        return false;
+    }
+
     /* Look for that staff */
     /* None available */
     let Some(crate::borg_types::Slot(i)) = borg_slot(&Means::of(st), TV_STAFF as i32, sval) else {
@@ -558,6 +574,13 @@ pub fn borg_use_unknown(st: &BorgState) -> bool {
 /// Attempt to use the given (charged) staff (by sval) and make a fail
 /// check on it.
 pub fn borg_use_staff_fail(st: &BorgState, sval: i32) -> bool {
+
+    if sval == st.item_val.sv_staff_teleportation
+        && crate::borg_escape::borg_escape_teleport_block::teleport_blocked(&st.borg, &st.items.items)
+    {
+        return false;
+    }
+
     /* Look for that staff */
     /* None available */
     let Some(crate::borg_types::Slot(i)) = borg_slot(&Means::of(st), TV_STAFF as i32, sval) else {
@@ -900,6 +923,13 @@ pub fn borg_activate_dragon(st: &BorgState, drag_sval: i32) -> bool {
 
 /// Attempt to use the given artifact.
 pub fn borg_activate_item(st: &BorgState, activation: crate::borg_types::ActIdx) -> bool {
+
+    if [st.act.tele_phase, st.act.tele_long, st.act.tele_level].contains(&activation)
+        && crate::borg_escape::borg_escape_teleport_block::teleport_blocked(&st.borg, &st.items.items)
+    {
+        return false;
+    }
+
     /* a quick check of the array */
     if st.borg.activation[activation.ix()] == 0 {
         return false;

@@ -345,9 +345,9 @@ borrow, a name defined in several places or called another way).
 | borg_item_use.rs | `borg_eat_food_any` | `st.borg`, `st.item_val`, `st.items` | `borg_eat`, `borg_quaff_potion` |  |
 | borg_item_use.rs | `borg_quaff_crit` | `st.borg`, `st.cmds`, `st.item_use`, `st.item_val` | `borg_quaff_potion` |  |
 | borg_item_use.rs | `borg_quaff_potion` | `st.borg`, `st.cmds`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
-| borg_item_use.rs | `borg_read_scroll` | `st.borg`, `st.cmds`, `st.game`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
+| borg_item_use.rs | `borg_read_scroll` | `st.borg`, `st.cmds`, `st.game`, `st.item_val`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
 | borg_item_use.rs | `borg_recharging` | `st.act`, `st.borg`, `st.cmds`, `st.item_val`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of`, `borg_activate_item`, `borg_read_scroll`, `borg_spell_fail` |  |
-| borg_item_use.rs | `borg_use_staff` | `st.borg`, `st.cmds`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
+| borg_item_use.rs | `borg_use_staff` | `st.borg`, `st.cmds`, `st.item_val`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
 | borg_item_use.rs | `borg_use_staff_fail` | `st.borg`, `st.cmds`, `st.item_val`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
 | borg_item_use.rs | `borg_use_things` | `st.act`, `st.borg`, `st.item_val`, `st.items` | `borg_activate_item`, `borg_eat`, `borg_quaff_potion`, `borg_read_scroll`, `borg_spell` |  |
 | borg_item_use.rs | `borg_zap_rod` | `st.borg`, `st.cmds`, `st.item_val`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
@@ -366,7 +366,7 @@ borrow, a name defined in several places or called another way).
 | borg_light.rs | `borg_maintain_light` | `st.borg`, `st.cmds`, `st.item_val`, `st.items` | `(a view: Me::of, Means::of, Kit)`, `Means::of`, `borg_refuel_lantern` |  |
 | borg_light.rs | `borg_refuel_lantern` | `st.cmds`, `st.item_val`, `st.items`, `st.log` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
 | borg_log.rs | `borg_display_item` | `st.borg`, `st.items` | `borg_get_note` |  |
-| borg_magic.rs | `borg_spell` | `st.borg`, `st.cmds`, `st.game`, `st.log`, `st.magic` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
+| borg_magic.rs | `borg_spell` | `st.borg`, `st.cmds`, `st.game`, `st.items`, `st.log`, `st.magic` | `(a view: Me::of, Means::of, Kit)`, `Means::of` |  |
 | borg_magic.rs | `borg_spell_fail` |  | `(a view: Me::of, Means::of, Kit)`, `Means::of`, `borg_spell` |  |
 | borg_magic_play.rs | `borg_play_magic` | `st.borg`, `st.cave`, `st.cmds`, `st.game`, `st.log`, `st.magic` | `borg_spell` |  |
 | borg_power/borg_power_equipment.rs | `borg_power_equipment` |  | `(a view: Me::of, Means::of, Kit)`, `Me::of`, `borg_power_equipment_as` |  |
@@ -424,7 +424,7 @@ borrow, a name defined in several places or called another way).
 | borg_home_notice.rs | `borg_notice_home_aux` | `st.act`, `st.game`, `st.item_val`, `st.magic`, `st.store` |  |  |
 | borg_item.rs | `borg_deinscribe` | `st.cmds`, `st.item_val`, `st.items`, `st.store` |  |  |
 | borg_item_use.rs | `borg_activate_dragon` | `st.borg`, `st.cmds`, `st.items`, `st.log` |  |  |
-| borg_item_use.rs | `borg_activate_item` | `st.borg`, `st.cmds`, `st.items`, `st.log` |  |  |
+| borg_item_use.rs | `borg_activate_item` | `st.act`, `st.borg`, `st.cmds`, `st.items`, `st.log` |  |  |
 | borg_item_use.rs | `borg_activate_ring` | `st.borg`, `st.cmds`, `st.items`, `st.log` |  |  |
 | borg_item_use.rs | `borg_quaff_unknown` | `st.borg`, `st.cmds`, `st.items`, `st.log` |  |  |
 | borg_item_use.rs | `borg_read_unknown` | `st.borg`, `st.cmds`, `st.game`, `st.items`, `st.log` |  |  |
