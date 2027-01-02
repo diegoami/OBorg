@@ -441,3 +441,15 @@ mod tests {
         assert_eq!(k[KIND_PHASE as usize].effects, vec![(EF_TELEPORT as u16, 0)]);
     }
 }
+
+/// Match a frozen default and reject any class override for an embedded policy value.
+pub(crate) fn assert_frozen_setting(name: &str, value: impl std::fmt::Display) {
+    let source = include_str!("../../harness/pborg-port/frozen-settings.json");
+    let prefix = format!("\"{name}\": ");
+    let expected = value.to_string();
+    let matches: Vec<_> = source.lines()
+        .filter_map(|line| line.trim().strip_prefix(&prefix))
+        .map(|value| value.trim_end_matches(','))
+        .collect();
+    assert_eq!(matches, [expected.as_str()], "{name}");
+}
