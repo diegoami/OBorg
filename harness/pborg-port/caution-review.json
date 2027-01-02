@@ -1,0 +1,948 @@
+{
+  "angband_commit": "df767401d73577d5164d635fe8203eb5c95d0470",
+  "angband_tree": "58afbda513d2ce3ee1128fbcba8efeb8617bef5a",
+  "baseline_comparison": {
+    "classes": {
+      "blackguard": {
+        "baseline_repeat_sha256": {
+          "oborg": [
+            {
+              "keys.log": "490429e2798bf3b4777c72e680cb1bb965d6cd92f0e5ac4b3e4380616b87a9e7",
+              "messages.log": "247d4f48bc1ce30e8b7afe0cda0e5db8cddd7bdcb01964e2bb5b0b1927d12504",
+              "state.log": "7c915556ad42b29d6c74d3b8bb3cc6edaf4371d2c5b02f33f90ec1a8db0fe1a1"
+            },
+            {
+              "keys.log": "490429e2798bf3b4777c72e680cb1bb965d6cd92f0e5ac4b3e4380616b87a9e7",
+              "messages.log": "247d4f48bc1ce30e8b7afe0cda0e5db8cddd7bdcb01964e2bb5b0b1927d12504",
+              "state.log": "7c915556ad42b29d6c74d3b8bb3cc6edaf4371d2c5b02f33f90ec1a8db0fe1a1"
+            }
+          ],
+          "pborg": [
+            {
+              "keys.log": "fad1045fc3a59bcfec08419db6658cc1099f4686bea62d54faaae93e4029b241",
+              "messages.log": "82ea7a2dd2fbe4c674c2acff862f2d74a2a5da48107cfb0763f8e1faef9e4cba",
+              "state.log": "0d09195597284db88a8c98742fa111444fff9b7dffbb81857ff32f7f5f02395d"
+            },
+            {
+              "keys.log": "fad1045fc3a59bcfec08419db6658cc1099f4686bea62d54faaae93e4029b241",
+              "messages.log": "82ea7a2dd2fbe4c674c2acff862f2d74a2a5da48107cfb0763f8e1faef9e4cba",
+              "state.log": "0d09195597284db88a8c98742fa111444fff9b7dffbb81857ff32f7f5f02395d"
+            }
+          ]
+        },
+        "oborg_first_difference": {
+          "keys.log": null,
+          "messages.log": {
+            "baseline": "748 4645 0 # Resting to gain Mana. (danger 0)...",
+            "candidate": "748 4645 0 # Refusing flight Recall: 224.82 expected HP lost in 34 ticks, 17 HP available, 1 unmodelled threats.",
+            "line": 780
+          },
+          "state.log": null
+        }
+      },
+      "druid": {
+        "baseline_repeat_sha256": {
+          "oborg": [
+            {
+              "keys.log": "75e5a381abdf16feb6827b4059390b55d93dc6769e161c29f4113129573f9fd8",
+              "messages.log": "6943d5ac59e6a13cdac678101f7256adc0a2492c08199f3842b807b44acd68fd",
+              "state.log": "bff2cd461f6df94f01c9e7cfa1508d74e3515e73786392ce115bfdc70c5ea312"
+            },
+            {
+              "keys.log": "75e5a381abdf16feb6827b4059390b55d93dc6769e161c29f4113129573f9fd8",
+              "messages.log": "6943d5ac59e6a13cdac678101f7256adc0a2492c08199f3842b807b44acd68fd",
+              "state.log": "bff2cd461f6df94f01c9e7cfa1508d74e3515e73786392ce115bfdc70c5ea312"
+            }
+          ],
+          "pborg": [
+            {
+              "keys.log": "c797982ec97515325c59890b0b2fa23009109fab8026fd772d4d2fb5cb6ff476",
+              "messages.log": "393fbe577dc66626dea7336a3e6dbadfa478a8e9ed9fef3dc7be68b21b194865",
+              "state.log": "15948d9753e9a7a04376c30416edf3e580f31036615d1c3fd02d97f1662fe027"
+            },
+            {
+              "keys.log": "c797982ec97515325c59890b0b2fa23009109fab8026fd772d4d2fb5cb6ff476",
+              "messages.log": "393fbe577dc66626dea7336a3e6dbadfa478a8e9ed9fef3dc7be68b21b194865",
+              "state.log": "15948d9753e9a7a04376c30416edf3e580f31036615d1c3fd02d97f1662fe027"
+            }
+          ]
+        },
+        "oborg_first_difference": {
+          "keys.log": null,
+          "messages.log": {
+            "baseline": "399 2021 0 # Performing attack type 1 with value 19.",
+            "candidate": "399 2021 0 # Refusing flight Recall: 101.28 expected HP lost in 34 ticks, 11 HP available, 0 unmodelled threats.",
+            "line": 397
+          },
+          "state.log": null
+        }
+      },
+      "mage": {
+        "baseline_repeat_sha256": {
+          "oborg": [
+            {
+              "keys.log": "fa5232c5c412d7436b45042cb59356132aa4d7fc805a06be058bfb17a170a130",
+              "messages.log": "45c1797cee846b1bb03a60435e98198b53875ec8b6f1c9feaff96d7a70956470",
+              "state.log": "2e484b67e55ab949845d277cf1307ce4013c6900833ee40b93c53d9df1fbe128"
+            },
+            {
+              "keys.log": "fa5232c5c412d7436b45042cb59356132aa4d7fc805a06be058bfb17a170a130",
+              "messages.log": "45c1797cee846b1bb03a60435e98198b53875ec8b6f1c9feaff96d7a70956470",
+              "state.log": "2e484b67e55ab949845d277cf1307ce4013c6900833ee40b93c53d9df1fbe128"
+            }
+          ],
+          "pborg": [
+            {
+              "keys.log": "94e84b3e4f102b6b848b07e993dfab0782190fefe384667d25ffaa91bc9ebc67",
+              "messages.log": "9b4ca623b95aa46e5bf7901976a73a158010e1edda7f7668b69ebf2a47f412f6",
+              "state.log": "d9164ed85815c79e445ac9227b4a462f1d2b82e420a298a5f58708571005d843"
+            },
+            {
+              "keys.log": "94e84b3e4f102b6b848b07e993dfab0782190fefe384667d25ffaa91bc9ebc67",
+              "messages.log": "9b4ca623b95aa46e5bf7901976a73a158010e1edda7f7668b69ebf2a47f412f6",
+              "state.log": "d9164ed85815c79e445ac9227b4a462f1d2b82e420a298a5f58708571005d843"
+            }
+          ]
+        },
+        "oborg_first_difference": {
+          "keys.log": null,
+          "messages.log": {
+            "baseline": "448 3892 0 # Performing attack type 4 with value 8.",
+            "candidate": "448 3892 0 # Refusing flight Recall: 41.81 expected HP lost in 34 ticks, 3 HP available, 0 unmodelled threats.",
+            "line": 389
+          },
+          "state.log": null
+        }
+      },
+      "necromancer": {
+        "baseline_repeat_sha256": {
+          "oborg": [
+            {
+              "keys.log": "97c70b02c9bf410c3212d4b72a9fa6bd5302abf0fe0bd394a5f954687af66642",
+              "messages.log": "9e7a8143c8c191ea76a13050e3cac453d0130fe416cb4cc45290d9dd1f3641e8",
+              "state.log": "90f8a16895d7203ac3440158dbe8c764c036c6c03ab0544de75396445fbeb4fa"
+            },
+            {
+              "keys.log": "97c70b02c9bf410c3212d4b72a9fa6bd5302abf0fe0bd394a5f954687af66642",
+              "messages.log": "9e7a8143c8c191ea76a13050e3cac453d0130fe416cb4cc45290d9dd1f3641e8",
+              "state.log": "90f8a16895d7203ac3440158dbe8c764c036c6c03ab0544de75396445fbeb4fa"
+            }
+          ],
+          "pborg": [
+            {
+              "keys.log": "d616135fcb8ab45559a9439a2bd02fddde048221897f4da6457370c901d1d67f",
+              "messages.log": "59ff32b6473916cd1ebcab05c592722f57309048501eab1635c94a620db3dd74",
+              "state.log": "f01c4e66287b5a7b2801fa1171fb8c4b01647bf40ea3022722037d91b3828144"
+            },
+            {
+              "keys.log": "d616135fcb8ab45559a9439a2bd02fddde048221897f4da6457370c901d1d67f",
+              "messages.log": "59ff32b6473916cd1ebcab05c592722f57309048501eab1635c94a620db3dd74",
+              "state.log": "f01c4e66287b5a7b2801fa1171fb8c4b01647bf40ea3022722037d91b3828144"
+            }
+          ]
+        },
+        "oborg_first_difference": {
+          "keys.log": {
+            "baseline": "9743 1 39 0",
+            "baseline_turn": 9743,
+            "candidate": "9743 1 6f 0",
+            "candidate_turn": 9743,
+            "line": 1036
+          },
+          "messages.log": {
+            "baseline": "906 8452 0 # Flowing toward down-stairs at cost 2",
+            "candidate": "907 8462 0 # Scary guy on level.",
+            "line": 777
+          },
+          "state.log": {
+            "baseline": "9753 65,10 d1/2 hp12/12 sp2/2 f8029 au2 xp5 lv1 t- o- p82a7ad31f07c017c e3284b56857979797 rdbb9fa197f4a7174",
+            "candidate": "9753 64,11 d1/2 hp12/12 sp2/2 f8029 au2 xp5 lv1 t- o- p82a7ad31f07c017c e3284b56857979797 rdbb9fa197f4a7174",
+            "line": 1039
+          }
+        }
+      },
+      "paladin": {
+        "baseline_repeat_sha256": {
+          "oborg": [
+            {
+              "keys.log": "b194905fdb1fcae897cf6675138abff2907e890a5c9eb518494671b96d05f9b8",
+              "messages.log": "dc013231ef6694882ae34abdb17b864fc09fd2db24e54367b3f0e89a51c224fe",
+              "state.log": "97814a733489145a3103d10f6cb6d325801f933bbcc8588d746fbb9239c8b485"
+            },
+            {
+              "keys.log": "b194905fdb1fcae897cf6675138abff2907e890a5c9eb518494671b96d05f9b8",
+              "messages.log": "dc013231ef6694882ae34abdb17b864fc09fd2db24e54367b3f0e89a51c224fe",
+              "state.log": "97814a733489145a3103d10f6cb6d325801f933bbcc8588d746fbb9239c8b485"
+            }
+          ],
+          "pborg": [
+            {
+              "keys.log": "17d88ad24acb3df73cf923c55986c7655f50e2feea536bd8a40b48334e776b44",
+              "messages.log": "e81e9361835f40b33e4c71400f52297149fd531386ed837dad696725705c1a19",
+              "state.log": "c576570b6065158b16e2ffb434fcc78500fa6203bb55c3bc0496aac892a47e90"
+            },
+            {
+              "keys.log": "17d88ad24acb3df73cf923c55986c7655f50e2feea536bd8a40b48334e776b44",
+              "messages.log": "e81e9361835f40b33e4c71400f52297149fd531386ed837dad696725705c1a19",
+              "state.log": "c576570b6065158b16e2ffb434fcc78500fa6203bb55c3bc0496aac892a47e90"
+            }
+          ]
+        },
+        "oborg_first_difference": {
+          "keys.log": null,
+          "messages.log": {
+            "baseline": "623 5714 0 # Fleeing and leaving the level. (Looking for any stair)",
+            "candidate": "623 5714 0 # Refusing flight Recall: 51.17 expected HP lost in 34 ticks, 17 HP available, 0 unmodelled threats.",
+            "line": 541
+          },
+          "state.log": null
+        }
+      },
+      "priest": {
+        "baseline_repeat_sha256": {
+          "oborg": [
+            {
+              "keys.log": "e13498c49671f05586f04dadc4088d1dc4321f22ef12f21aab9e3ed505d0f75a",
+              "messages.log": "de204f4b785103c9b31c2a1ece6c9f45b5ba08a359da7ec773dbb5116e6aa533",
+              "state.log": "28e643899e46ccc4895feb13675a97bab7cfb6ed4f8a0ceb978712ac86f0abce"
+            },
+            {
+              "keys.log": "e13498c49671f05586f04dadc4088d1dc4321f22ef12f21aab9e3ed505d0f75a",
+              "messages.log": "de204f4b785103c9b31c2a1ece6c9f45b5ba08a359da7ec773dbb5116e6aa533",
+              "state.log": "28e643899e46ccc4895feb13675a97bab7cfb6ed4f8a0ceb978712ac86f0abce"
+            }
+          ],
+          "pborg": [
+            {
+              "keys.log": "d3547789b8c8ce463a121913f6d2825c2d506b5bd4a35fdc92865eb4c73531c9",
+              "messages.log": "cee28a6b9e98484349b2ab4ab86fe35c98755e97d78c830944963d164e67970f",
+              "state.log": "5db03ea8876cc946cab6d72aeada8ed920a4df8b6e941f93d91e477d1e9bbeb1"
+            },
+            {
+              "keys.log": "d3547789b8c8ce463a121913f6d2825c2d506b5bd4a35fdc92865eb4c73531c9",
+              "messages.log": "cee28a6b9e98484349b2ab4ab86fe35c98755e97d78c830944963d164e67970f",
+              "state.log": "5db03ea8876cc946cab6d72aeada8ed920a4df8b6e941f93d91e477d1e9bbeb1"
+            }
+          ]
+        },
+        "oborg_first_difference": {
+          "keys.log": null,
+          "messages.log": {
+            "baseline": "599 9543 0 # Performing attack type 1 with value 22.",
+            "candidate": "599 9543 0 # Refusing flight Recall: 215.90 expected HP lost in 34 ticks, 13 HP available, 0 unmodelled threats.",
+            "line": 686
+          },
+          "state.log": null
+        }
+      },
+      "ranger": {
+        "baseline_repeat_sha256": {
+          "oborg": [
+            {
+              "keys.log": "50652576e171ffe233dfab33082085669c5299b098f7710a431f7bc4e57994ef",
+              "messages.log": "1b820eb8a738f82bb39d56d9f38f06f4ed047ae723ef6fc7b6cec1c380cf680d",
+              "state.log": "fddea29d678cf3f2bfb01085e65447614059a97994eafe4069a6b92d1a491ec9"
+            },
+            {
+              "keys.log": "50652576e171ffe233dfab33082085669c5299b098f7710a431f7bc4e57994ef",
+              "messages.log": "1b820eb8a738f82bb39d56d9f38f06f4ed047ae723ef6fc7b6cec1c380cf680d",
+              "state.log": "fddea29d678cf3f2bfb01085e65447614059a97994eafe4069a6b92d1a491ec9"
+            }
+          ],
+          "pborg": [
+            {
+              "keys.log": "f7dc59e27a8d4a7d98a40e88accb2d13d4e50d4c15ea57e759a1d145181454c1",
+              "messages.log": "67a6491976df49a775f0e3b3fc7f1e6633896287508c0a2ed7000bfa2da2dbed",
+              "state.log": "bfb449a159d8036521842def112f8631719fb3e885ef0f3d7b04375cd47ee4f2"
+            },
+            {
+              "keys.log": "f7dc59e27a8d4a7d98a40e88accb2d13d4e50d4c15ea57e759a1d145181454c1",
+              "messages.log": "67a6491976df49a775f0e3b3fc7f1e6633896287508c0a2ed7000bfa2da2dbed",
+              "state.log": "bfb449a159d8036521842def112f8631719fb3e885ef0f3d7b04375cd47ee4f2"
+            }
+          ]
+        },
+        "oborg_first_difference": {
+          "keys.log": {
+            "baseline": "11788 1 37 0",
+            "baseline_turn": 11788,
+            "candidate": "11788 1 38 0",
+            "candidate_turn": 11788,
+            "line": 1434
+          },
+          "messages.log": {
+            "baseline": "316 1458 0 # Fleeing and leaving the level. (Looking for any stair)",
+            "candidate": "316 1458 0 # Refusing flight Recall: 207.01 expected HP lost in 34 ticks, 15 HP available, 0 unmodelled threats.",
+            "line": 285
+          },
+          "state.log": {
+            "baseline": "11798 177,24 d1/2 hp19/19 sp0/0 f7829 au82 xp10 lv2 t- o4:3951,6:5000 p2a58e07e6de7e1f5 ee5d0a2bd6dbd46f4 rdbb9fa197f4a7174",
+            "candidate": "11798 178,24 d1/2 hp19/19 sp0/0 f7829 au82 xp10 lv2 t- o4:3951,6:5000 p2a58e07e6de7e1f5 ee5d0a2bd6dbd46f4 rdbb9fa197f4a7174",
+            "line": 1437
+          }
+        }
+      },
+      "rogue": {
+        "baseline_repeat_sha256": {
+          "oborg": [
+            {
+              "keys.log": "f04cba8fde6181e9ce31f195f3e3c9ff03756fcafbcf7b8bee2fcd21a91687cd",
+              "messages.log": "6c171a4f907f01642f7cea89f41a4a88b5e04b8213673e922928776063eea5b0",
+              "state.log": "bf7678a24ae1a3426bb8908cae95d854def759e436c330a3b394ddcc42fb1c1b"
+            },
+            {
+              "keys.log": "f04cba8fde6181e9ce31f195f3e3c9ff03756fcafbcf7b8bee2fcd21a91687cd",
+              "messages.log": "6c171a4f907f01642f7cea89f41a4a88b5e04b8213673e922928776063eea5b0",
+              "state.log": "bf7678a24ae1a3426bb8908cae95d854def759e436c330a3b394ddcc42fb1c1b"
+            }
+          ],
+          "pborg": [
+            {
+              "keys.log": "1111dc78397b1fdbe81fc17a9d9c5475765ca65141a7f60a156c471b4f63f36b",
+              "messages.log": "dda4732eb527d1d0010a82f2d2720c13e49bc3e2e255190d3caa7e75c034eb8f",
+              "state.log": "cf72e0df5e446a2f000ef578cdeadd0a9b13a6b72e82230e4d98f2d957526afb"
+            },
+            {
+              "keys.log": "1111dc78397b1fdbe81fc17a9d9c5475765ca65141a7f60a156c471b4f63f36b",
+              "messages.log": "dda4732eb527d1d0010a82f2d2720c13e49bc3e2e255190d3caa7e75c034eb8f",
+              "state.log": "cf72e0df5e446a2f000ef578cdeadd0a9b13a6b72e82230e4d98f2d957526afb"
+            }
+          ]
+        },
+        "oborg_first_difference": {
+          "keys.log": null,
+          "messages.log": null,
+          "state.log": null
+        }
+      },
+      "warrior": {
+        "baseline_repeat_sha256": {
+          "oborg": [
+            {
+              "keys.log": "3f4c27dfe849bb7bd2dc2c708c216e3f5101cecaf4d0eb1bd302db94ae9189c7",
+              "messages.log": "a74663bef63afa7faaba6de749002c9bfebba33c25c6c4b556e67738ab34f8ff",
+              "state.log": "3297d5e8c881ea7c1fad493f1f5cb13754d4f2c99e6bce6945b8fba080b70c9d"
+            },
+            {
+              "keys.log": "3f4c27dfe849bb7bd2dc2c708c216e3f5101cecaf4d0eb1bd302db94ae9189c7",
+              "messages.log": "a74663bef63afa7faaba6de749002c9bfebba33c25c6c4b556e67738ab34f8ff",
+              "state.log": "3297d5e8c881ea7c1fad493f1f5cb13754d4f2c99e6bce6945b8fba080b70c9d"
+            }
+          ],
+          "pborg": [
+            {
+              "keys.log": "a60087148103ebd6123d4e1f816b6c761778e9197ad9d4de7c29b6101e001d00",
+              "messages.log": "382a8e2281cb2af72375a775a45dc07a7688d2f50001cdb94eb96170f4b7b6c3",
+              "state.log": "cc3ee5710ede1fa4d1bba2f474310733136f75688951f1327e65c00813f86e66"
+            },
+            {
+              "keys.log": "a60087148103ebd6123d4e1f816b6c761778e9197ad9d4de7c29b6101e001d00",
+              "messages.log": "382a8e2281cb2af72375a775a45dc07a7688d2f50001cdb94eb96170f4b7b6c3",
+              "state.log": "cc3ee5710ede1fa4d1bba2f474310733136f75688951f1327e65c00813f86e66"
+            }
+          ]
+        },
+        "oborg_first_difference": {
+          "keys.log": null,
+          "messages.log": {
+            "baseline": "2202 15696 0 # Quaffing unknown potion Gloopy Green Potions.",
+            "candidate": "2202 15696 0 # Refusing flight Recall: 53.09 expected HP lost in 34 ticks, 23 HP available, 0 unmodelled threats.",
+            "line": 2406
+          },
+          "state.log": null
+        }
+      }
+    },
+    "oborg_commit": "b3744b3f47b92f41c562eea545577b9699932743"
+  },
+  "classes": {
+    "blackguard": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 751,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 12198,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 31 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "1 35,4 d0/0 hp18/18 sp1/1 f8999 au148 xp0 lv1 t- o4:5000 p9ef06989369b78b5 e41446351dfc3bd2b rdbb9fa197f4a7174",
+          "pborg": "11 34,5 d0/0 hp18/18 sp0/1 f8999 au148 xp0 lv1 t- o4:5000 p9ef06989369b78b5 e41446351dfc3bd2b rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp18/18 sp1/1 f8999 au148 xp0 lv1 t- o4:5000 p9ef06989369b78b5 e41446351dfc3bd2b rdbb9fa197f4a7174"
+      ],
+      "repeat_sha256": {
+        "oborg": [
+          {
+            "keys.log": "490429e2798bf3b4777c72e680cb1bb965d6cd92f0e5ac4b3e4380616b87a9e7",
+            "messages.log": "6c1e64f13014baf43e63fe83d6e955d94c5ae18899eecf2fea6e95b79cbff285",
+            "state.log": "7c915556ad42b29d6c74d3b8bb3cc6edaf4371d2c5b02f33f90ec1a8db0fe1a1"
+          },
+          {
+            "keys.log": "490429e2798bf3b4777c72e680cb1bb965d6cd92f0e5ac4b3e4380616b87a9e7",
+            "messages.log": "6c1e64f13014baf43e63fe83d6e955d94c5ae18899eecf2fea6e95b79cbff285",
+            "state.log": "7c915556ad42b29d6c74d3b8bb3cc6edaf4371d2c5b02f33f90ec1a8db0fe1a1"
+          }
+        ],
+        "pborg": [
+          {
+            "keys.log": "fad1045fc3a59bcfec08419db6658cc1099f4686bea62d54faaae93e4029b241",
+            "messages.log": "82ea7a2dd2fbe4c674c2acff862f2d74a2a5da48107cfb0763f8e1faef9e4cba",
+            "state.log": "0d09195597284db88a8c98742fa111444fff9b7dffbb81857ff32f7f5f02395d"
+          },
+          {
+            "keys.log": "fad1045fc3a59bcfec08419db6658cc1099f4686bea62d54faaae93e4029b241",
+            "messages.log": "82ea7a2dd2fbe4c674c2acff862f2d74a2a5da48107cfb0763f8e1faef9e4cba",
+            "state.log": "0d09195597284db88a8c98742fa111444fff9b7dffbb81857ff32f7f5f02395d"
+          }
+        ]
+      },
+      "starting_save_sha256": "af136a9e59ce5b362459c839e171d8ff68fdcc8ed9b3115aa368b0de74a4242c"
+    },
+    "druid": {
+      "arms": {
+        "oborg": {
+          "game_turns": 18380,
+          "keys": 2207,
+          "max_depth": 1,
+          "stop_reason": "death"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 11751,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 31 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "1 35,4 d0/0 hp12/12 sp2/2 f8999 au388 xp0 lv1 t- o2:5000 p4e5dbc812f8798ab e5ba0659ac95a4d70 rdbb9fa197f4a7174",
+          "pborg": "11 34,5 d0/0 hp12/12 sp2/2 f8999 au388 xp0 lv1 t- o2:5000 p4e5dbc812f8798ab e5ba0659ac95a4d70 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp12/12 sp2/2 f8999 au388 xp0 lv1 t- o2:5000 p4e5dbc812f8798ab e5ba0659ac95a4d70 rdbb9fa197f4a7174"
+      ],
+      "repeat_sha256": {
+        "oborg": [
+          {
+            "keys.log": "75e5a381abdf16feb6827b4059390b55d93dc6769e161c29f4113129573f9fd8",
+            "messages.log": "073a2445cbc897c0019eba02817b1b059221acd268c632ed2c5959c60bfa77d1",
+            "state.log": "bff2cd461f6df94f01c9e7cfa1508d74e3515e73786392ce115bfdc70c5ea312"
+          },
+          {
+            "keys.log": "75e5a381abdf16feb6827b4059390b55d93dc6769e161c29f4113129573f9fd8",
+            "messages.log": "073a2445cbc897c0019eba02817b1b059221acd268c632ed2c5959c60bfa77d1",
+            "state.log": "bff2cd461f6df94f01c9e7cfa1508d74e3515e73786392ce115bfdc70c5ea312"
+          }
+        ],
+        "pborg": [
+          {
+            "keys.log": "c797982ec97515325c59890b0b2fa23009109fab8026fd772d4d2fb5cb6ff476",
+            "messages.log": "393fbe577dc66626dea7336a3e6dbadfa478a8e9ed9fef3dc7be68b21b194865",
+            "state.log": "15948d9753e9a7a04376c30416edf3e580f31036615d1c3fd02d97f1662fe027"
+          },
+          {
+            "keys.log": "c797982ec97515325c59890b0b2fa23009109fab8026fd772d4d2fb5cb6ff476",
+            "messages.log": "393fbe577dc66626dea7336a3e6dbadfa478a8e9ed9fef3dc7be68b21b194865",
+            "state.log": "15948d9753e9a7a04376c30416edf3e580f31036615d1c3fd02d97f1662fe027"
+          }
+        ]
+      },
+      "starting_save_sha256": "77242ff6eab3b51f8b261f091e27c4d2bf26b791dd557c3653b759ec0c192182"
+    },
+    "mage": {
+      "arms": {
+        "oborg": {
+          "game_turns": 9839,
+          "keys": 884,
+          "max_depth": 1,
+          "stop_reason": "death"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 5794,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 31 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "1 35,4 d0/0 hp10/10 sp2/2 f8999 au334 xp0 lv1 t- o3:5000 pee37e0fcc1d2627b ef229f96d20a8c3a0 rdbb9fa197f4a7174",
+          "pborg": "11 34,5 d0/0 hp10/10 sp2/2 f8999 au334 xp0 lv1 t- o3:5000 pee37e0fcc1d2627b ef229f96d20a8c3a0 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp10/10 sp2/2 f8999 au334 xp0 lv1 t- o3:5000 pee37e0fcc1d2627b ef229f96d20a8c3a0 rdbb9fa197f4a7174"
+      ],
+      "repeat_sha256": {
+        "oborg": [
+          {
+            "keys.log": "fa5232c5c412d7436b45042cb59356132aa4d7fc805a06be058bfb17a170a130",
+            "messages.log": "7a69d84c95aa81ec03d5108b009c370791d93efa9c699a22a01d4d7a8d5c4455",
+            "state.log": "2e484b67e55ab949845d277cf1307ce4013c6900833ee40b93c53d9df1fbe128"
+          },
+          {
+            "keys.log": "fa5232c5c412d7436b45042cb59356132aa4d7fc805a06be058bfb17a170a130",
+            "messages.log": "7a69d84c95aa81ec03d5108b009c370791d93efa9c699a22a01d4d7a8d5c4455",
+            "state.log": "2e484b67e55ab949845d277cf1307ce4013c6900833ee40b93c53d9df1fbe128"
+          }
+        ],
+        "pborg": [
+          {
+            "keys.log": "94e84b3e4f102b6b848b07e993dfab0782190fefe384667d25ffaa91bc9ebc67",
+            "messages.log": "9b4ca623b95aa46e5bf7901976a73a158010e1edda7f7668b69ebf2a47f412f6",
+            "state.log": "d9164ed85815c79e445ac9227b4a462f1d2b82e420a298a5f58708571005d843"
+          },
+          {
+            "keys.log": "94e84b3e4f102b6b848b07e993dfab0782190fefe384667d25ffaa91bc9ebc67",
+            "messages.log": "9b4ca623b95aa46e5bf7901976a73a158010e1edda7f7668b69ebf2a47f412f6",
+            "state.log": "d9164ed85815c79e445ac9227b4a462f1d2b82e420a298a5f58708571005d843"
+          }
+        ]
+      },
+      "starting_save_sha256": "6309bca5f650fcc015a05bb3c7d5006fdee307e93af0c4fc6cde9ed0c7754e26"
+    },
+    "necromancer": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 2108,
+          "max_depth": 2,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 9654,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 7,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 33 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 10,
+          "oborg": "1 25,4 d0/1 hp12/12 sp2/2 f8999 au363 xp0 lv1 t- o- pa294081cf560a73b ef45f8eba99899246 rdbb9fa197f4a7174",
+          "pborg": "11 26,5 d0/1 hp12/12 sp2/2 f8999 au363 xp0 lv1 t- o- pa294081cf560a73b ef45f8eba99899246 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 25 fa45fb7c 6e293ab2 27e03010 c128eafd cda32212 32184e83 2ed8e8c5 d547db0f cd6a9ecd 19e5d302 ca280042 eabe0e75 f7a93eab 987002ee 325d971c 6bc049a5 5c5a2aac 80eb4fa2 e8aef582 9b6bf089 2767ab5b 298ea97a d4e99207 73174838 a60556c7 e22eb4a9 0eb9f10a f00d3c16 68b7f316 af34c264 3e1a0206 cf2f0bed",
+        "1 25,4 d0/0 hp12/12 sp2/2 f8999 au363 xp0 lv1 t- o- pa294081cf560a73b ef45f8eba99899246 rdbb9fa197f4a7174"
+      ],
+      "repeat_sha256": {
+        "oborg": [
+          {
+            "keys.log": "8d43ded597c52205bd878098303205155bff5f2f7d730435db40dc5f21f065a2",
+            "messages.log": "30087856d33699768a0088c7859b95762105043f7596ac3ae34946368441b5c5",
+            "state.log": "fe448993f17eac410b612826900e523f5e4cc7414aef6d25efc0c1071449a289"
+          },
+          {
+            "keys.log": "8d43ded597c52205bd878098303205155bff5f2f7d730435db40dc5f21f065a2",
+            "messages.log": "30087856d33699768a0088c7859b95762105043f7596ac3ae34946368441b5c5",
+            "state.log": "fe448993f17eac410b612826900e523f5e4cc7414aef6d25efc0c1071449a289"
+          }
+        ],
+        "pborg": [
+          {
+            "keys.log": "d616135fcb8ab45559a9439a2bd02fddde048221897f4da6457370c901d1d67f",
+            "messages.log": "59ff32b6473916cd1ebcab05c592722f57309048501eab1635c94a620db3dd74",
+            "state.log": "f01c4e66287b5a7b2801fa1171fb8c4b01647bf40ea3022722037d91b3828144"
+          },
+          {
+            "keys.log": "d616135fcb8ab45559a9439a2bd02fddde048221897f4da6457370c901d1d67f",
+            "messages.log": "59ff32b6473916cd1ebcab05c592722f57309048501eab1635c94a620db3dd74",
+            "state.log": "f01c4e66287b5a7b2801fa1171fb8c4b01647bf40ea3022722037d91b3828144"
+          }
+        ]
+      },
+      "starting_save_sha256": "1e32487b73189838cb18f1ff32041f19458ff5ed19f6b1d4818846e40e39404f"
+    },
+    "paladin": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 1915,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 3042,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 31 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "1 35,4 d0/0 hp17/17 sp2/2 f8999 au304 xp0 lv1 t- o4:5000 pf2f0831650e14bf5 ecc4b1148d64be3a0 rdbb9fa197f4a7174",
+          "pborg": "11 34,5 d0/0 hp17/17 sp2/2 f8999 au304 xp0 lv1 t- o4:5000 pf2f0831650e14bf5 ecc4b1148d64be3a0 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp17/17 sp2/2 f8999 au304 xp0 lv1 t- o4:5000 pf2f0831650e14bf5 ecc4b1148d64be3a0 rdbb9fa197f4a7174"
+      ],
+      "repeat_sha256": {
+        "oborg": [
+          {
+            "keys.log": "b194905fdb1fcae897cf6675138abff2907e890a5c9eb518494671b96d05f9b8",
+            "messages.log": "0b027a7e9ff7828462c4fac44b64764926334d3d62cc3866df0d5a64e7a2368e",
+            "state.log": "97814a733489145a3103d10f6cb6d325801f933bbcc8588d746fbb9239c8b485"
+          },
+          {
+            "keys.log": "b194905fdb1fcae897cf6675138abff2907e890a5c9eb518494671b96d05f9b8",
+            "messages.log": "0b027a7e9ff7828462c4fac44b64764926334d3d62cc3866df0d5a64e7a2368e",
+            "state.log": "97814a733489145a3103d10f6cb6d325801f933bbcc8588d746fbb9239c8b485"
+          }
+        ],
+        "pborg": [
+          {
+            "keys.log": "17d88ad24acb3df73cf923c55986c7655f50e2feea536bd8a40b48334e776b44",
+            "messages.log": "e81e9361835f40b33e4c71400f52297149fd531386ed837dad696725705c1a19",
+            "state.log": "c576570b6065158b16e2ffb434fcc78500fa6203bb55c3bc0496aac892a47e90"
+          },
+          {
+            "keys.log": "17d88ad24acb3df73cf923c55986c7655f50e2feea536bd8a40b48334e776b44",
+            "messages.log": "e81e9361835f40b33e4c71400f52297149fd531386ed837dad696725705c1a19",
+            "state.log": "c576570b6065158b16e2ffb434fcc78500fa6203bb55c3bc0496aac892a47e90"
+          }
+        ]
+      },
+      "starting_save_sha256": "ec9bc46878d5986f0086e09301206632539a4ea34cbf7b6846bcd86f73bde38e"
+    },
+    "priest": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 1423,
+          "max_depth": 2,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 6683,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 47 0",
+          "pborg": "1 1 31 0"
+        },
+        "messages.log": {
+          "line": 9,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "1 35,4 d0/0 hp13/13 sp2/2 f8999 au94 xp0 lv1 t- o4:5000 p259146eaac7773b5 e72a1afcf0f6030e0 rdbb9fa197f4a7174",
+          "pborg": "11 34,5 d0/0 hp13/13 sp2/2 f8999 au94 xp0 lv1 t- o4:5000 p259146eaac7773b5 e72a1afcf0f6030e0 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp13/13 sp2/2 f8999 au94 xp0 lv1 t- o4:5000 p259146eaac7773b5 e72a1afcf0f6030e0 rdbb9fa197f4a7174"
+      ],
+      "repeat_sha256": {
+        "oborg": [
+          {
+            "keys.log": "e13498c49671f05586f04dadc4088d1dc4321f22ef12f21aab9e3ed505d0f75a",
+            "messages.log": "bd6a9b67ddf52ba5fd1a5d276b2112afa9ff1dda2711b51e68f6f3095cec75d2",
+            "state.log": "28e643899e46ccc4895feb13675a97bab7cfb6ed4f8a0ceb978712ac86f0abce"
+          },
+          {
+            "keys.log": "e13498c49671f05586f04dadc4088d1dc4321f22ef12f21aab9e3ed505d0f75a",
+            "messages.log": "bd6a9b67ddf52ba5fd1a5d276b2112afa9ff1dda2711b51e68f6f3095cec75d2",
+            "state.log": "28e643899e46ccc4895feb13675a97bab7cfb6ed4f8a0ceb978712ac86f0abce"
+          }
+        ],
+        "pborg": [
+          {
+            "keys.log": "d3547789b8c8ce463a121913f6d2825c2d506b5bd4a35fdc92865eb4c73531c9",
+            "messages.log": "cee28a6b9e98484349b2ab4ab86fe35c98755e97d78c830944963d164e67970f",
+            "state.log": "5db03ea8876cc946cab6d72aeada8ed920a4df8b6e941f93d91e477d1e9bbeb1"
+          },
+          {
+            "keys.log": "d3547789b8c8ce463a121913f6d2825c2d506b5bd4a35fdc92865eb4c73531c9",
+            "messages.log": "cee28a6b9e98484349b2ab4ab86fe35c98755e97d78c830944963d164e67970f",
+            "state.log": "5db03ea8876cc946cab6d72aeada8ed920a4df8b6e941f93d91e477d1e9bbeb1"
+          }
+        ]
+      },
+      "starting_save_sha256": "69062cc9d212eb82d1d00561b4603065a16fd122035a585c03beb9f51f09f22e"
+    },
+    "ranger": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 2568,
+          "max_depth": 2,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 8980,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 1,
+          "oborg": "1 1 31 0",
+          "pborg": "1 1 32 0"
+        },
+        "messages.log": {
+          "line": 7,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 4,
+          "oborg": "11 32,2 d0/0 hp15/15 sp0/0 f8999 au128 xp0 lv1 t- o5:5000,7:5000 p14f1fab34a2359ab e3a07bce3466c0eb2 rdbb9fa197f4a7174",
+          "pborg": "11 33,2 d0/0 hp15/15 sp0/0 f8999 au128 xp0 lv1 t- o5:5000,7:5000 p14f1fab34a2359ab e3a07bce3466c0eb2 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 2 24d401ab d4f07873 f8ef3239 53f86833 881eb90e 34841c0a 7a0d6000 4e544346 6009b09c 7e3ba33b b2e780c1 a8b1cbea 3d57cce8 6a889e49 3edef839 3b4d3241 283f6f1d b10e1667 81808b14 2f89d725 6af4e87b d3cb7860 08576cbd 4bf10af1 847c3bba 960dedb1 1cb94ba1 6ff88465 68b89430 ae0a4661 40dbfa4a 56335a69",
+        "1 33,1 d0/0 hp15/15 sp0/0 f8999 au128 xp0 lv1 t- o5:5000,7:5000 p14f1fab34a2359ab e3a07bce3466c0eb2 rdbb9fa197f4a7174"
+      ],
+      "repeat_sha256": {
+        "oborg": [
+          {
+            "keys.log": "95275972340cd909dd85e4b5afc4d70bdf57d757f583ca801073ce2d70c6f0c8",
+            "messages.log": "afc34c90cea625c9836970ff99b0482a9485f3fed5f609aae72edcca558d604e",
+            "state.log": "fc049a9183bef0a86fd105275f9a5cb3fc63f1b4e287fa621077952c943b9e34"
+          },
+          {
+            "keys.log": "95275972340cd909dd85e4b5afc4d70bdf57d757f583ca801073ce2d70c6f0c8",
+            "messages.log": "afc34c90cea625c9836970ff99b0482a9485f3fed5f609aae72edcca558d604e",
+            "state.log": "fc049a9183bef0a86fd105275f9a5cb3fc63f1b4e287fa621077952c943b9e34"
+          }
+        ],
+        "pborg": [
+          {
+            "keys.log": "f7dc59e27a8d4a7d98a40e88accb2d13d4e50d4c15ea57e759a1d145181454c1",
+            "messages.log": "67a6491976df49a775f0e3b3fc7f1e6633896287508c0a2ed7000bfa2da2dbed",
+            "state.log": "bfb449a159d8036521842def112f8631719fb3e885ef0f3d7b04375cd47ee4f2"
+          },
+          {
+            "keys.log": "f7dc59e27a8d4a7d98a40e88accb2d13d4e50d4c15ea57e759a1d145181454c1",
+            "messages.log": "67a6491976df49a775f0e3b3fc7f1e6633896287508c0a2ed7000bfa2da2dbed",
+            "state.log": "bfb449a159d8036521842def112f8631719fb3e885ef0f3d7b04375cd47ee4f2"
+          }
+        ]
+      },
+      "starting_save_sha256": "045eee1cd37bcb48e80da3aadd6f82f23b4e0d97de4e564e0a1e4a6cb1aac508"
+    },
+    "rogue": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 2719,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 10331,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 3,
+          "oborg": "21 1 37 0",
+          "pborg": "21 1 32 0"
+        },
+        "messages.log": {
+          "line": 7,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 6,
+          "oborg": "31 32,5 d0/0 hp14/14 sp0/0 f8999 au204 xp0 lv1 t- o4:5000 pee37e0fcc1d2627b eb46fece410dfef25 rdbb9fa197f4a7174",
+          "pborg": "31 33,7 d0/0 hp14/14 sp0/0 f8999 au204 xp0 lv1 t- o4:5000 pee37e0fcc1d2627b eb46fece410dfef25 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp14/14 sp0/0 f8999 au204 xp0 lv1 t- o4:5000 pee37e0fcc1d2627b eb46fece410dfef25 rdbb9fa197f4a7174"
+      ],
+      "repeat_sha256": {
+        "oborg": [
+          {
+            "keys.log": "f04cba8fde6181e9ce31f195f3e3c9ff03756fcafbcf7b8bee2fcd21a91687cd",
+            "messages.log": "6c171a4f907f01642f7cea89f41a4a88b5e04b8213673e922928776063eea5b0",
+            "state.log": "bf7678a24ae1a3426bb8908cae95d854def759e436c330a3b394ddcc42fb1c1b"
+          },
+          {
+            "keys.log": "f04cba8fde6181e9ce31f195f3e3c9ff03756fcafbcf7b8bee2fcd21a91687cd",
+            "messages.log": "6c171a4f907f01642f7cea89f41a4a88b5e04b8213673e922928776063eea5b0",
+            "state.log": "bf7678a24ae1a3426bb8908cae95d854def759e436c330a3b394ddcc42fb1c1b"
+          }
+        ],
+        "pborg": [
+          {
+            "keys.log": "1111dc78397b1fdbe81fc17a9d9c5475765ca65141a7f60a156c471b4f63f36b",
+            "messages.log": "dda4732eb527d1d0010a82f2d2720c13e49bc3e2e255190d3caa7e75c034eb8f",
+            "state.log": "cf72e0df5e446a2f000ef578cdeadd0a9b13a6b72e82230e4d98f2d957526afb"
+          },
+          {
+            "keys.log": "1111dc78397b1fdbe81fc17a9d9c5475765ca65141a7f60a156c471b4f63f36b",
+            "messages.log": "dda4732eb527d1d0010a82f2d2720c13e49bc3e2e255190d3caa7e75c034eb8f",
+            "state.log": "cf72e0df5e446a2f000ef578cdeadd0a9b13a6b72e82230e4d98f2d957526afb"
+          }
+        ]
+      },
+      "starting_save_sha256": "bd82c6b1b4c57e4441c002feba35ee5e744db3b3b7ee77250b449abe0b33775b"
+    },
+    "warrior": {
+      "arms": {
+        "oborg": {
+          "game_turns": 20000,
+          "keys": 2608,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        },
+        "pborg": {
+          "game_turns": 20000,
+          "keys": 10276,
+          "max_depth": 1,
+          "stop_reason": "turns"
+        }
+      },
+      "first_difference": {
+        "keys.log": {
+          "line": 3,
+          "oborg": "21 1 37 0",
+          "pborg": "21 1 32 0"
+        },
+        "messages.log": {
+          "line": 7,
+          "oborg": "0 1 0 Initializing the Borg... (borg.txt)",
+          "pborg": "0 1 0 Initializing PBorg... (pborg.yaml)"
+        },
+        "state.log": {
+          "line": 6,
+          "oborg": "31 32,5 d0/0 hp20/20 sp0/0 f8999 au149 xp0 lv1 t- o4:5000 p310f28785b75457b eb46fece410dfef25 rdbb9fa197f4a7174",
+          "pborg": "31 33,7 d0/0 hp20/20 sp0/0 f8999 au149 xp0 lv1 t- o4:5000 p310f28785b75457b eb46fece410dfef25 rdbb9fa197f4a7174"
+        }
+      },
+      "pre_borg_state": [
+        "pre-borg rng 0 1615286202 14 7c929bf7 756f5ea5 1ee57f91 7778036a bd49405a 7a8d0286 9ff5d639 79af7d5b d4831cd6 2bdd0e4a 7122cba2 aa7705c6 d650f473 0e4082c3 5c467de1 63cead11 9e4c5b6b e8d95b1d ae140a2a 708e4d0a 8d240715 3171d67e d0429e5a 1cc05c29 1eadd695 53a6887e 649e3a4c d336817f 1a14c11d 1f7c7352 b23ab961 10e22050",
+        "1 35,4 d0/0 hp20/20 sp0/0 f8999 au149 xp0 lv1 t- o4:5000 p310f28785b75457b eb46fece410dfef25 rdbb9fa197f4a7174"
+      ],
+      "repeat_sha256": {
+        "oborg": [
+          {
+            "keys.log": "3f4c27dfe849bb7bd2dc2c708c216e3f5101cecaf4d0eb1bd302db94ae9189c7",
+            "messages.log": "a65ab2443a07fb4681be083764ba3019dc838c00828385dbc8275b88d602fa59",
+            "state.log": "3297d5e8c881ea7c1fad493f1f5cb13754d4f2c99e6bce6945b8fba080b70c9d"
+          },
+          {
+            "keys.log": "3f4c27dfe849bb7bd2dc2c708c216e3f5101cecaf4d0eb1bd302db94ae9189c7",
+            "messages.log": "a65ab2443a07fb4681be083764ba3019dc838c00828385dbc8275b88d602fa59",
+            "state.log": "3297d5e8c881ea7c1fad493f1f5cb13754d4f2c99e6bce6945b8fba080b70c9d"
+          }
+        ],
+        "pborg": [
+          {
+            "keys.log": "a60087148103ebd6123d4e1f816b6c761778e9197ad9d4de7c29b6101e001d00",
+            "messages.log": "382a8e2281cb2af72375a775a45dc07a7688d2f50001cdb94eb96170f4b7b6c3",
+            "state.log": "cc3ee5710ede1fa4d1bba2f474310733136f75688951f1327e65c00813f86e66"
+          },
+          {
+            "keys.log": "a60087148103ebd6123d4e1f816b6c761778e9197ad9d4de7c29b6101e001d00",
+            "messages.log": "382a8e2281cb2af72375a775a45dc07a7688d2f50001cdb94eb96170f4b7b6c3",
+            "state.log": "cc3ee5710ede1fa4d1bba2f474310733136f75688951f1327e65c00813f86e66"
+          }
+        ]
+      },
+      "starting_save_sha256": "9cb5a4c4427f973901964457fe190a845dd2e2f1318b36a0a7e92e8ecd4b9254"
+    }
+  },
+  "executable_sha256": "274ba3ecaf404c06dae03c0fa5b2b9375817f6ca5627e37cba5cba921b0a9bc6",
+  "oborg_commit": "34ba7a56496f8f20f7ae8295d7a9bea3f966974f",
+  "oborg_features": [
+    "vanilla-angband",
+    "pborg-policy"
+  ],
+  "pborg_commit": "aae9cd17dce26bfef687fec32966c564a2109bb1",
+  "race_index": 0,
+  "scored_runs": 36,
+  "seed": 42,
+  "settings_sha256": "6cce8cca5e2cc4231cd7038eeee2d4427e92d83182335f4387b1ca99b4d054a8",
+  "turn_limit": 20000
+}
