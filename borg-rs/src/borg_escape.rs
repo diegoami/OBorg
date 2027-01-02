@@ -352,6 +352,27 @@ pub fn borg_freedom(borg: &crate::borg::Borg, stairs: &crate::borg_flow_stairs::
     f
 }
 
+const PHASE_UNKNOWN_HP_PERCENT: i32 = 50;
+const POISON_CON_DECAY: [i32; 38] = [
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 5, 6, 6,
+    7, 7, 8, 8, 8, 9, 9, 9,
+];
+
+/// PBorg prices poison already running before comparing HP with the landing threshold.
+fn pending_phase_poison(borg: &crate::borg::Borg, game: &crate::game_view::LiveGame) -> i32 {
+    use crate::borg_headers::borg_trait_h::{BI_CON_INDEX, BI_DAM_RED};
+    use crate::borg_types::TmdIdx;
+    use crate::headers::list_player_timed_h::TMD_POISONED;
+
+    if borg.tr(BI_ISPOISONED) == 0 {
+        return 0;
+    }
+    let counter = i32::from(game.timed(TmdIdx(TMD_POISONED))).max(0);
+    let decay = POISON_CON_DECAY[borg.tr(BI_CON_INDEX).clamp(0, 37) as usize] + 1;
+    let ticks = counter / decay + i32::from(counter % decay != 0);
+    ticks.saturating_mul(1i32.saturating_sub(borg.tr(BI_DAM_RED)).max(0))
+}
+
 /// The common part of `borg_safe_to_phase` and `borg_caution_teleport`:
 /// simulate 100 jumps of range `dis` and count the "scary" landing grids.
 ///
@@ -363,6 +384,7 @@ fn count_scary(
     st: &BorgState,
     dis: i32,
     turns: i32,
+    unknown_counts_as_scary: bool,
     mut skip_unknown: impl FnMut(&BorgState, i32, i32) -> bool,
     rng: &mut dyn crate::rng::Draw,
 ) -> i32 {
@@ -373,7 +395,7 @@ fn count_scary(
 
     // Simulate 100 attempts
     let mut n = 0;
-    for _k in 0..100 {
+    'samples: for _k in 0..100 {
         let mut x = 0;
         let mut y = 0;
 
@@ -402,6 +424,10 @@ fn count_scary(
 
             // Skip unknown grids
             if skip_unknown(st, x, y) {
+                if unknown_counts_as_scary {
+                    n += 1;
+                    continue 'samples;
+                }
                 i += 1;
                 continue;
             }
@@ -466,8 +492,11 @@ pub fn borg_safe_to_phase(st: &BorgState, emergency: i32, turns: i32, rng: &mut 
         return false;
     }
 
-    // Skip unknown grids
-    let n = count_scary(st, 10, turns, |st, x, y| {
+    // A real HP emergency keeps the donor's original skip-and-retry behavior.
+    let unknown_counts_as_scary = cfg!(feature = "pborg-policy")
+        && i64::from(st.borg.tr(BI_CURHP) - pending_phase_poison(&st.borg, &st.game)) * 100
+            >= i64::from(st.borg.tr(BI_MAXHP)) * i64::from(PHASE_UNKNOWN_HP_PERCENT);
+    let n = count_scary(st, 10, turns, unknown_counts_as_scary, |st, x, y| {
         u32::from(st.cave.grid(loc { x: x, y: y }).feat) == FEAT_NONE
     }, rng);
 
@@ -500,7 +529,7 @@ pub fn borg_caution_teleport_notes(st: &BorgState, emergency: i32, turns: i32, n
 
     // Skip unknown grids if explored, or been on level for a while,
     // otherwise, consider ok
-    let n = count_scary(st, 100, turns, |st, x, y| {
+    let n = count_scary(st, 100, turns, false, |st, x, y| {
         u32::from(st.cave.grid(loc { x: x, y: y }).feat) == FEAT_NONE
             && ((detect_wall(&st.update, loc { y: q_y, x: q_x })
                 && detect_wall(&st.update, loc { y: q_y, x: q_x + 1 })
@@ -1288,6 +1317,40 @@ pub fn borg_escape(st: &mut BorgState, b_q: i32, rng: &mut dyn crate::rng::Draw)
 #[cfg(test)]
 mod phase_policy_tests {
     use super::*;
+
+    #[test]
+    fn unknown_landing_at_the_frozen_hp_boundary_spends_one_sample() {
+        use crate::borg_headers::borg_trait_h::{BI_CON_INDEX, BI_DAM_RED};
+        use crate::headers::list_player_timed_h::TMD_POISONED;
+        struct OneLanding(usize);
+        impl crate::rng::Draw for OneLanding {
+            fn randint0(&mut self, bound: u32) -> i32 {
+                assert_eq!(bound, 21);
+                let answer = if self.0 % 2 == 0 { 10 } else { 16 };
+                self.0 += 1;
+                answer
+            }
+        }
+
+        crate::test_state::assert_frozen_setting("escape_phase_unknown_hp_percent", PHASE_UNKNOWN_HP_PERCENT);
+        crate::test_state::assert_frozen_setting("escape_phase_lost_poison_pending", 1);
+        for (hp, poison, at_threshold) in [(49, 0, false), (50, 0, true), (51, 2, false), (52, 2, true)] {
+            let mut st = crate::test_state::warrior_in_a_room_with(|game| {
+                game.timed[TMD_POISONED as usize] = poison;
+            });
+            st.borg.trait_[BI_CURHP as usize] = hp;
+            st.borg.trait_[BI_MAXHP as usize] = 100;
+            st.borg.trait_[BI_DAM_RED as usize] = 0;
+            st.borg.trait_[BI_CON_INDEX as usize] = 0;
+            st.borg.trait_[BI_ISPOISONED as usize] = i32::from(poison > 0);
+            st.borg.trait_[BI_APHASE as usize] = 1;
+            let landing = loc { x: st.borg.c.x + 6, y: st.borg.c.y };
+            st.cave.grid_mut(landing).feat = FEAT_NONE as u8;
+            let mut rng = OneLanding(0);
+            assert!(!borg_safe_to_phase(&st, 99, 1, &mut rng));
+            assert_eq!(rng.0, if cfg!(feature = "pborg-policy") && at_threshold { 200 } else { 20_000 });
+        }
+    }
 
     #[test]
     fn known_curse_skips_the_phase_landing_rng_only_in_pborg_policy() {
