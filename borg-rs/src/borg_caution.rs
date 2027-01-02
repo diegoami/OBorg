@@ -783,8 +783,16 @@ pub fn borg_caution(st: &mut BorgState, rng: &mut dyn crate::rng::Draw) -> bool 
 
     // If I am waiting for recall,and in danger, buy time with
     // phase and cure_anythings.
-    if recover_while_recalling(st, rng, pos_danger) {
-        return true;
+    if let Some(horde) = recall_recovery(
+        pos_danger,
+        st.borg.avoidance,
+        st.borg.goal.recalling != 0,
+        recall_restricts(&st.borg),
+        || crate::borg_fight_attack::recall_horde_needs_recovery(st, rng),
+    ) {
+        if buy_time_for_recall(st, rng, horde) {
+            return true;
+        }
     }
 
     // if I am gonna die next round, and I have no way to escape
@@ -819,17 +827,16 @@ pub(crate) fn reachable_flight_stair(st: &mut BorgState) -> bool {
             )
         })
     };
-    (!st.game.opt(OPT_birth_force_descend) && reaches(st, true))
-        || (st.stairs.more.num > 0 && down_flight_stair_allowed(st) && reaches(st, false))
-}
+    if !st.game.opt(OPT_birth_force_descend) && reaches(st, true) {
+        return true;
+    }
 
-/// The down flow uses the donor's gates in their original order.
-fn down_flight_stair_allowed(st: &mut BorgState) -> bool {
-    if st.borg.tr(BI_LIGHT) == 0 && st.borg.tr(BI_CDEPTH) != 0 {
+    // The down flow uses the donor's gates in their original order.
+    if st.stairs.more.num == 0 || (st.borg.tr(BI_LIGHT) == 0 && st.borg.tr(BI_CDEPTH) != 0) {
         return false;
     }
     if st.borg.mon.scary {
-        return true;
+        return reaches(st, false);
     }
     if recall_restricts(&st.borg) {
         return false;
@@ -843,7 +850,7 @@ fn down_flight_stair_allowed(st: &mut BorgState) -> bool {
     }
     !crate::borg_flow_stairs::rising_holds_descent(&st.borg, || {
         borg_danger(st, st.borg.c, 1, true, false)
-    })
+    }) && reaches(st, false)
 }
 
 /// `borg_note(format("<prefix>%s", reason))` for a `borg_restock()` reason.
@@ -914,16 +921,19 @@ fn choose_stairs(st: &mut BorgState, pos_danger: i32) -> (bool, bool) {
     (stair_less, stair_more)
 }
 
-/// Check danger before previewing attacks, then take the Recall recovery action.
-fn recover_while_recalling(st: &mut BorgState, rng: &mut dyn crate::rng::Draw, danger: i32) -> bool {
-    if danger <= i32::from(st.borg.avoidance) * RECALL_DANGER_MULTIPLIER || st.borg.goal.recalling == 0 {
-        return false;
+/// Check danger before previewing attacks. Return whether to use the horde recovery order.
+fn recall_recovery(
+    danger: i32,
+    avoidance: i16,
+    pending: bool,
+    restricted: bool,
+    horde_needs_recovery: impl FnOnce() -> bool,
+) -> Option<bool> {
+    if danger <= i32::from(avoidance) * RECALL_DANGER_MULTIPLIER || !pending {
+        return None;
     }
-    let restricted = recall_restricts(&st.borg);
-    let horde = cfg!(feature = "pborg-policy")
-        && !restricted
-        && crate::borg_fight_attack::recall_horde_needs_recovery(st, rng);
-    (restricted || horde) && buy_time_for_recall(st, rng, horde)
+    let horde = cfg!(feature = "pborg-policy") && !restricted && horde_needs_recovery();
+    (restricted || horde).then_some(horde)
 }
 
 /// Buy time while waiting for recall in danger: mana, phase door, cure
@@ -1928,7 +1938,13 @@ mod engine_free_tests {
             }
             let mut rng = crate::rng::QuickRng { value: 7 };
             let expected = recalling != 0 && danger == 81 && (count == 7 || !cfg!(feature = "pborg-policy"));
-            assert_eq!(super::recover_while_recalling(&mut st, &mut rng, danger), expected);
+            let recovery = super::recall_recovery(
+                danger, st.borg.avoidance, st.borg.goal.recalling != 0,
+                super::recall_restricts(&st.borg),
+                || crate::borg_fight_attack::recall_horde_needs_recovery(&mut st, &rng),
+            );
+            let acted = recovery.is_some_and(|horde| super::buy_time_for_recall(&st, &mut rng, horde));
+            assert_eq!(acted, expected);
             assert_eq!(st.cmds.recorded().contains(&Command::Quaff(Slot(0))), expected);
         }
     }
